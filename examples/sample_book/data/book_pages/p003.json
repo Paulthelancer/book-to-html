@@ -1,0 +1,40 @@
+{
+  "pdf_page": 3,
+  "printed_page": "3",
+  "section_id": "assess",
+  "section_title": "Self-Assessment 1",
+  "blocks": [
+    {
+      "type": "h2",
+      "text": "Self-Assessment 1"
+    },
+    {
+      "type": "p",
+      "text": "1. Which enthalpy term dominates useful heat transfer in a steam-heated vessel?"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "a) Sensible enthalpy of cold feedwater ($h_w$)",
+        "b) Enthalpy of evaporation ($h_{fg}$)",
+        "c) Velocity head across the strainer",
+        "d) Sub-cooled condensate enthalpy below $50^\\circ\\text{C}$"
+      ]
+    },
+    {
+      "type": "p",
+      "text": "2. At $5.0\\text{ bar g}$ ($6.013\\text{ bar abs}$), what is the total enthalpy $h_g$ of dry saturated steam?"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "a) $2676.0\\text{ kJ/kg}$",
+        "b) $2706.7\\text{ kJ/kg}$",
+        "c) $2756.7\\text{ kJ/kg}$",
+        "d) $2769.1\\text{ kJ/kg}$"
+      ]
+    }
+  ]
+}

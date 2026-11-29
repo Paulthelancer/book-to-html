@@ -1,0 +1,41 @@
+{
+  "source_pdf": "sample_primer.pdf",
+  "total_pdf_pages": 5,
+  "page_render_dpi": 200,
+  "asset_dpi": 250,
+  "rendered_page_count": 5,
+  "skipped_page_count": 0,
+  "asset_count": 2,
+  "assets": {
+    "cover_ch1": {
+      "asset_id": "cover_ch1",
+      "filename": "cover_ch1.png",
+      "path": "book_assets/cover_ch1.png",
+      "kind": "cover",
+      "section_id": "ch1",
+      "source_pdf_page": 1,
+      "printed_page": null,
+      "figure_numbers": [],
+      "width": 960,
+      "height": 560,
+      "dpi": 250,
+      "caption": "Chapter 1: Saturated Steam & Heat Transfer Fundamentals"
+    },
+    "fig_1": {
+      "asset_id": "fig_1",
+      "filename": "fig_1.png",
+      "path": "book_assets/fig_1.png",
+      "kind": "figure",
+      "section_id": "ch1",
+      "source_pdf_page": 1,
+      "printed_page": "1",
+      "figure_numbers": [
+        1
+      ],
+      "width": 920,
+      "height": 420,
+      "dpi": 250,
+      "caption": "Fig. 1 Closed-loop steam control valve and condensate recovery circuit"
+    }
+  }
+}

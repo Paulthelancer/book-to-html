@@ -1,0 +1,24 @@
+{
+  "pdf_page": 5,
+  "printed_page": null,
+  "section_id": "final",
+  "section_title": "Final Quick Check & Response Sheet",
+  "blocks": [
+    {
+      "type": "h2",
+      "text": "Final Quick Check"
+    },
+    {
+      "type": "response_sheet",
+      "questions": 4,
+      "title": "Sample Response Sheet (Questions 1–4)",
+      "note": "Select A–D to test localStorage persistence, live answer scoring, and isolated A4 Print Response Sheet output.",
+      "answer_key": {
+        "1": "b",
+        "2": "c",
+        "3": "a",
+        "4": "d"
+      }
+    }
+  ]
+}

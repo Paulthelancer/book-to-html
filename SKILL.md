@@ -62,6 +62,11 @@ Execute phases in sequential order. Think step-by-step at every validation gate 
    Full palette tokens, CSS contracts, and layout specs live in [`./references/design_system.md`](./references/design_system.md).
 
 ### Phase 2: 200-DPI Page Rendering & 250-DPI Asset Extraction
+Run [`./scripts/extract_book_assets.py`](./scripts/extract_book_assets.py) (or customize with `--config extract_config.json`):
+```powershell
+python path/to/extract_book_assets.py --pdf source_book.pdf --dry-run-triage
+python path/to/extract_book_assets.py --pdf source_book.pdf --pages-out scratch/book_pages --assets-out book_assets --manifest data/book_assets_manifest.json
+```
 1. Render every non-blank content page at **200 DPI** (`scratch/book_pages/page_NNN.png`) for multimodal vision transcription.
 2. Crop all figures, covers, logos, and diagram options at **250 DPI** into `book_assets/`:
    - **Split stacked multi-figure boxes** cleanly into individual files when figures belong under separate paragraphs; keep intentional side-by-side comparison plates intact if unified.
@@ -82,7 +87,10 @@ Execute phases in sequential order. Think step-by-step at every validation gate 
 4. **Recitation-Filter Fallback Protocol**: If an upstream model call triggers a recitation/content filter on a page, let other batches finish, isolate that single page, re-run with structured block extraction or split half-page crops, or ask the user to confirm the excerpt—never fabricate missing content.
 
 ### Phase 4: Book Compilation (`compile_book_html.py`)
-Build or adapt the project compiler to merge `pNNN.json`, `book_assets_manifest.json`, `render_katex.mjs`, and `templates/book_reader_shell.html`:
+Run [`./scripts/compile_book_html.py`](./scripts/compile_book_html.py) (or extend it for book-specific layouts) to merge `pNNN.json`, `book_assets_manifest.json`, `render_katex.mjs`, and `templates/book_reader_shell.html`:
+```powershell
+python path/to/compile_book_html.py --pages-dir data/book_pages --manifest data/book_assets_manifest.json --assets-dir book_assets --katex-dir assets/katex --title "Book Title" --output output/Book_Full.html
+```
 - **Pre-rendered KaTeX**: Compile all inline `$...$` and display `$$...$$` / `equation` blocks at build time + embed base64 `.woff2` fonts in `{{KATEX_CSS}}` (strip `@font-face` entries for absent font files).
 - **Unified Landscape Tables**: Merge consecutive multi-page reference tables into one sticky-header `.table-wrap` with a live search/filter bar.
 - **Assessments & MCQs**: Render uniform numbered questions (`.exam-question`, `.exam-qnum`), dotless option lists (`ul.mcq-options`, `.mcq-opt-key`), `2x2` figure option grids (`.q25-options-grid`), collapsible inline Model Answer `<details>` drawers, interactive Study Log, and Response Sheet with scoped **Print Sheet Only** mode (`body.print-response-sheet-only`).
@@ -120,10 +128,13 @@ python path/to/optimize_lean_assets.py --manifest data/book_assets_manifest.json
 | [`./references/swarm_and_workflow.md`](./references/swarm_and_workflow.md) | Swarm roles, disjoint ownership, `run_workflow` batching, and hard-won pitfalls |
 | [`./references/devils_advocate_checklist.md`](./references/devils_advocate_checklist.md) | 3-lens pre-ship audit (DevOps, Web/WCAG 2.1 AA, Pedagogical Book Editor) |
 | [`./resources/book_reader_shell.html`](./resources/book_reader_shell.html) | Reusable 4-theme HTML/CSS/JS reader shell with TOC, Search, Lightbox & Print |
+| [`./scripts/extract_book_assets.py`](./scripts/extract_book_assets.py) | PDF blank-page triage, 200 DPI page renderer & 250 DPI figure/cover extractor |
 | [`./scripts/render_katex.mjs`](./scripts/render_katex.mjs) | Offline Node KaTeX compiler (`--css`, `--batch-json`, base64 `.woff2` embedding) |
+| [`./scripts/compile_book_html.py`](./scripts/compile_book_html.py) | Single-file HTML bundler merging page JSONs, Base64 assets & pre-rendered KaTeX |
 | [`./scripts/optimize_lean_assets.py`](./scripts/optimize_lean_assets.py) | Lossless-diagram + q90-cover WebP optimizer producing lean manifest |
 | [`./scripts/verify_book.py`](./scripts/verify_book.py) | Static HTML, Base64, KaTeX, leak, page coverage, and offline purity verifier |
 | [`./scripts/qa_browser.py`](./scripts/qa_browser.py) | Playwright Chromium DOM, theme, overflow, ARIA, print & screenshot QA |
+| [`./examples/sample_book/`](./examples/sample_book/) | Non-copyrighted synthetic 5-page sample fixture tested in CI |
 
 ---
 

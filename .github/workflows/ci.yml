@@ -1,0 +1,108 @@
+name: Book-to-HTML Verification CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify-pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Python dependencies & Playwright Chromium
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          playwright install chromium --with-deps
+
+      - name: Install Node.js dependencies (KaTeX)
+        run: npm install
+
+      - name: Syntax & KaTeX self-test
+        run: |
+          python -m py_compile scripts/extract_book_assets.py scripts/optimize_lean_assets.py scripts/compile_book_html.py scripts/verify_book.py scripts/qa_browser.py examples/sample_book/generate_sample.py
+          node scripts/render_katex.mjs --katex-dir node_modules/katex --test
+
+      - name: Generate synthetic sample PDF & assets
+        run: python examples/sample_book/generate_sample.py
+
+      - name: Test PDF extraction & triage (extract_book_assets.py)
+        run: |
+          python scripts/extract_book_assets.py \
+            --pdf examples/sample_book/build/sample_primer.pdf \
+            --dry-run-triage
+          python scripts/extract_book_assets.py \
+            --pdf examples/sample_book/build/sample_primer.pdf \
+            --pages-out examples/sample_book/build/pdf_pages \
+            --assets-out examples/sample_book/build/pdf_assets \
+            --manifest examples/sample_book/build/pdf_manifest.json
+
+      - name: Optimize Lean WebP assets (optimize_lean_assets.py)
+        run: |
+          python scripts/optimize_lean_assets.py \
+            --manifest examples/sample_book/data/book_assets_manifest.json \
+            --src-dir examples/sample_book/book_assets \
+            --out-dir examples/sample_book/build/book_assets_lean \
+            --out-manifest examples/sample_book/build/book_assets_manifest_lean.json \
+            --cover-quality 90
+
+      - name: Compile Full PNG & Lean WebP sample HTML editions
+        run: |
+          python scripts/compile_book_html.py \
+            --pages-dir examples/sample_book/data/book_pages \
+            --manifest examples/sample_book/data/book_assets_manifest.json \
+            --assets-dir examples/sample_book/book_assets \
+            --katex-dir node_modules/katex \
+            --title "Thermal Systems Field Primer" \
+            --subtitle "Synthetic Sample Edition" \
+            --storage-prefix sample_primer_v1 \
+            --output examples/sample_book/build/Sample_Full.html
+          python scripts/compile_book_html.py \
+            --pages-dir examples/sample_book/data/book_pages \
+            --manifest examples/sample_book/build/book_assets_manifest_lean.json \
+            --assets-dir examples/sample_book/build/book_assets_lean \
+            --katex-dir node_modules/katex \
+            --title "Thermal Systems Field Primer" \
+            --subtitle "Synthetic Sample Edition (Lean WebP)" \
+            --storage-prefix sample_primer_v1 \
+            --output examples/sample_book/build/Sample_Lean.html
+
+      - name: Static verification (verify_book.py)
+        run: |
+          python scripts/verify_book.py \
+            --html examples/sample_book/build/Sample_Full.html \
+            --manifest examples/sample_book/data/book_assets_manifest.json \
+            --assets-dir examples/sample_book/book_assets \
+            --pages-dir examples/sample_book/data/book_pages \
+            --steam-check \
+            --require-katex
+          python scripts/verify_book.py \
+            --html examples/sample_book/build/Sample_Lean.html \
+            --manifest examples/sample_book/build/book_assets_manifest_lean.json \
+            --assets-dir examples/sample_book/build/book_assets_lean \
+            --pages-dir examples/sample_book/data/book_pages \
+            --steam-check \
+            --require-katex
+
+      - name: Live Playwright browser QA (qa_browser.py)
+        run: |
+          python scripts/qa_browser.py \
+            --html examples/sample_book/build/Sample_Lean.html \
+            --out-dir examples/sample_book/build/qa_shots \
+            --check-tables --check-lightbox --check-search --check-toc

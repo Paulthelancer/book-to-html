@@ -28,6 +28,7 @@ scratch/
 book_assets/
 book_assets_lean/
 output/
+examples/*/build/
 *.html
 !resources/book_reader_shell.html
 *.pdf

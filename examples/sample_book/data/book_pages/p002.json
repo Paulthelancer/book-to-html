@@ -1,0 +1,29 @@
+{
+  "pdf_page": 2,
+  "printed_page": "2",
+  "section_id": "tables",
+  "section_title": "Reference Tables: Saturated Steam Properties",
+  "blocks": [
+    {
+      "type": "table",
+      "table_kind": "steam_table",
+      "caption": "Properties of Saturated Steam (Sample Reference)",
+      "headers": [
+        "Gauge Pressure ($\\text{bar g}$)",
+        "Abs Pressure ($\\text{bar abs}$)",
+        "Temp ($^\\circ\\text{C}$)",
+        "Sensible $h_f$ ($\\text{kJ/kg}$)",
+        "Evaporation $h_{fg}$ ($\\text{kJ/kg}$)",
+        "Total $h_g$ ($\\text{kJ/kg}$)",
+        "Specific Vol $V_g$ ($\\text{m}^3/\\text{kg}$)"
+      ],
+      "rows": [
+        ["0.0", "1.013", "100.0", "419.1", "2256.9", "2676.0", "1.673"],
+        ["1.0", "2.013", "120.4", "505.6", "2201.1", "2706.7", "0.881"],
+        ["3.0", "4.013", "143.8", "605.3", "2133.4", "2738.7", "0.461"],
+        ["5.0", "6.013", "158.9", "670.9", "2085.8", "2756.7", "0.315"],
+        ["7.0", "8.013", "170.5", "721.4", "2047.7", "2769.1", "0.240"]
+      ]
+    }
+  ]
+}

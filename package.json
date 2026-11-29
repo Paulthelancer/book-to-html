@@ -1,0 +1,16 @@
+{
+  "name": "book-to-html-skill",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline KaTeX renderer and verification tooling for the book-to-html skill",
+  "type": "module",
+  "scripts": {
+    "test:katex": "node scripts/render_katex.mjs --katex-dir node_modules/katex --test"
+  },
+  "dependencies": {
+    "katex": "^0.16.11"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

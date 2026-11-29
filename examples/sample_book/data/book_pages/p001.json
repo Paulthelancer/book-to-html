@@ -1,0 +1,46 @@
+{
+  "pdf_page": 1,
+  "printed_page": "1",
+  "section_id": "ch1",
+  "section_title": "Chapter 1: Saturated Steam & Heat Transfer",
+  "blocks": [
+    {
+      "type": "cover",
+      "asset_id": "cover_ch1",
+      "title": "Chapter 1: Saturated Steam & Heat Transfer",
+      "subtitle": "Synthetic Sample Edition — Offline Single-File Pipeline"
+    },
+    {
+      "type": "h2",
+      "text": "1.1 Specific Enthalpy and Dryness Fraction"
+    },
+    {
+      "type": "p",
+      "text": "When water reaches saturation temperature at atmospheric pressure ($100^\\circ\\text{C}$), its sensible enthalpy is $h_f = 419.1\\text{ kJ/kg}$. Supplying the enthalpy of evaporation ($h_{fg} = 2256.9\\text{ kJ/kg}$) produces dry saturated steam with total enthalpy $h_g = 2676.0\\text{ kJ/kg}$."
+    },
+    {
+      "type": "equation",
+      "latex": "h = h_f + (x \\times h_{fg})",
+      "label": "(1.1)"
+    },
+    {
+      "type": "figure",
+      "asset_id": "fig_1",
+      "caption": "Fig. 1 Closed-loop steam control valve and condensate recovery circuit."
+    },
+    {
+      "type": "worked_example",
+      "title": "Worked Example 1: Wet Steam Enthalpy",
+      "steps": [
+        "Given steam at $5\\text{ bar abs}$ ($h_f = 640.1\\text{ kJ/kg}$, $h_{fg} = 2107.4\\text{ kJ/kg}$) with dryness fraction $x = 0.94$.",
+        "$$h = 640.1 + (0.94 \\times 2107.4) = 2621.1\\text{ kJ/kg}$$"
+      ]
+    },
+    {
+      "type": "callout",
+      "variant": "concept",
+      "title": "Key Engineering Principle",
+      "text": "Maintaining dry steam at the heat exchanger inlet maximizes latent heat release and prevents erosion inside control valve trim."
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "pdf_page": 4,
+  "printed_page": "4",
+  "section_id": "answers",
+  "section_title": "Model Answers",
+  "blocks": [
+    {
+      "type": "h2",
+      "text": "Self-Assessment 1"
+    },
+    {
+      "type": "p",
+      "text": "1. **b)** Enthalpy of evaporation ($h_{fg}$) transfers the majority of thermal energy cleanly at constant condensing temperature."
+    },
+    {
+      "type": "p",
+      "text": "2. **c)** Reading the $5.0\\text{ bar g}$ row in the Saturated Steam Table gives $h_g = 670.9 + 2085.8 = 2756.7\\text{ kJ/kg}$."
+    }
+  ]
+}
