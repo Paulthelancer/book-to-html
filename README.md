@@ -149,7 +149,7 @@ python scripts/compile_book_html.py \
   --pages-dir examples/sample_book/data/book_pages \
   --manifest examples/sample_book/build/book_assets_manifest_lean.json \
   --assets-dir examples/sample_book/build/book_assets_lean \
-  --katex-dir node_modules/katex \
+  --katex-dir node_modules/katex/dist \
   --title "Thermal Systems Field Primer" \
   --subtitle "Synthetic Sample Edition (Lean WebP)" \
   --storage-prefix sample_primer_v1 \

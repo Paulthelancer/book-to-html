@@ -5,7 +5,7 @@
   "description": "Offline KaTeX renderer and verification tooling for the book-to-html skill",
   "type": "module",
   "scripts": {
-    "test:katex": "node scripts/render_katex.mjs --katex-dir node_modules/katex --test"
+    "test:katex": "node scripts/render_katex.mjs --katex-dir node_modules/katex/dist --test"
   },
   "dependencies": {
     "katex": "^0.16.11"

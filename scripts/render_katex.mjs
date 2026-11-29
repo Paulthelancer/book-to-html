@@ -33,16 +33,36 @@ const require = createRequire(import.meta.url);
 const katexCache = new Map();
 
 /**
- * Resolves the KaTeX directory from explicit arg, KATEX_DIR env var, or ./assets/katex.
+ * Resolves the KaTeX distribution directory from explicit arg, KATEX_DIR env var,
+ * ./assets/katex, or ./node_modules/katex/dist (automatically descending into /dist).
  */
 export function resolveKatexDir(explicitDir) {
+  const pickDir = (candidate) => {
+    const resolved = path.resolve(candidate);
+    if (
+      !fs.existsSync(path.join(resolved, 'katex.min.js')) &&
+      !fs.existsSync(path.join(resolved, 'katex.js')) &&
+      fs.existsSync(path.join(resolved, 'dist', 'katex.min.js'))
+    ) {
+      return path.join(resolved, 'dist');
+    }
+    return resolved;
+  };
   if (typeof explicitDir === 'string' && explicitDir.trim()) {
-    return path.resolve(explicitDir.trim());
+    return pickDir(explicitDir.trim());
   }
   if (typeof process.env.KATEX_DIR === 'string' && process.env.KATEX_DIR.trim()) {
-    return path.resolve(process.env.KATEX_DIR.trim());
+    return pickDir(process.env.KATEX_DIR.trim());
   }
-  return path.resolve(process.cwd(), 'assets', 'katex');
+  const assetsKatex = path.resolve(process.cwd(), 'assets', 'katex');
+  if (fs.existsSync(assetsKatex)) {
+    return pickDir(assetsKatex);
+  }
+  const nmKatex = path.resolve(process.cwd(), 'node_modules', 'katex', 'dist');
+  if (fs.existsSync(nmKatex)) {
+    return nmKatex;
+  }
+  return assetsKatex;
 }
 
 function loadKatex(explicitDir) {
