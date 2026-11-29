@@ -1,0 +1,33 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node.js
+node_modules/
+npm-debug.log*
+
+# Secrets & environment
+.env
+.env.*
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.tmp
+
+# Scratch & generated book build outputs (if run directly inside skill folder)
+scratch/
+book_assets/
+book_assets_lean/
+output/
+*.html
+!resources/book_reader_shell.html
+*.pdf

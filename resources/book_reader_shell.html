@@ -1,0 +1,4350 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="sepia" data-storage-prefix="{{STORAGE_PREFIX}}" data-book-title="{{BOOK_TITLE}}" data-book-subtitle="{{BOOK_SUBTITLE}}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>{{BOOK_TITLE}}</title>
+
+  <!-- Early theme & font-scale restore to prevent FOUC on reload -->
+  <script>
+    (function () {
+      try {
+        var rawPrefix = document.documentElement.getAttribute('data-storage-prefix') || '';
+        var storagePrefix = (rawPrefix && rawPrefix.indexOf('{{') === -1) ? rawPrefix : 'book_reader';
+        var savedTheme = localStorage.getItem(storagePrefix + '_theme');
+        if (savedTheme === 'sepia' || savedTheme === 'sage' || savedTheme === 'charcoal' || savedTheme === 'alabaster') {
+          document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+        var savedScale = parseFloat(localStorage.getItem(storagePrefix + '_font_scale') || '1');
+        if (!isNaN(savedScale) && savedScale >= 0.85 && savedScale <= 1.35) {
+          document.documentElement.style.setProperty('--reader-font-scale', String(savedScale));
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Pre-compiled Offline KaTeX Stylesheet (Base64 .woff2 embedded) -->
+  <style id="katex-offline-css">
+{{KATEX_CSS}}
+  </style>
+
+  <!-- Technical Book & Reading Comfort Design System -->
+  <style id="book-reader-css">
+    /* ========================================================================
+       1. DESIGN TOKENS & 4 READING COMFORT PALETTES
+       ======================================================================== */
+    :root {
+      --font-serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+      --font-sans: Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      --reader-font-scale: 1;
+
+      --fs-xs:   clamp(0.74rem, 0.14vi + 0.71rem, 0.82rem);
+      --fs-sm:   clamp(0.86rem, 0.20vi + 0.82rem, 0.94rem);
+      --fs-base: calc(clamp(1.02rem, 0.30vi + 0.96rem, 1.15rem) * var(--reader-font-scale));
+      --fs-md:   calc(clamp(1.16rem, 0.45vi + 1.07rem, 1.36rem) * var(--reader-font-scale));
+      --fs-lg:   calc(clamp(1.38rem, 0.78vi + 1.22rem, 1.72rem) * var(--reader-font-scale));
+      --fs-xl:   calc(clamp(1.72rem, 1.25vi + 1.44rem, 2.25rem) * var(--reader-font-scale));
+      --fs-hero: clamp(2.05rem, 2.20vi + 1.60rem, 3.00rem);
+
+      --measure: 68ch;
+      --lh-tight: 1.18;
+      --lh-snug:  1.34;
+      --lh-body:  1.68;
+
+      --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+      --duration-fast: 140ms;
+      --duration-normal: 220ms;
+
+      --spine-width: 296px;
+      --topbar-height: 58px;
+      --topbar-actual-height: 58px;
+      --gutter-left: clamp(22px, 5vw, 64px);
+    }
+
+    @media (min-width: 900px) {
+      :root {
+        --gutter-left: 92px;
+      }
+    }
+
+    /* Palette 1: Sepia (Default — Warm Cream & Sepia, Zero Glare) */
+    :root,
+    [data-theme="sepia"] {
+      --bg: #f4eee2;
+      --header-bg: rgba(244, 238, 226, 0.94);
+      --surface: #fbf7f0;
+      --surface-subtle: #ede4d5;
+      --surface-border: #ded3c1;
+      --surface-border-hover: #c4b6a0;
+
+      --text-heading: #261c14;
+      --text-body: #3c3227;
+      --text-muted: #6e6152;
+      --text-subtle: #8f816f;
+
+      --primary-accent: #8b4513;
+      --accent-soft: #ece0cd;
+      --accent-border: #d4bfa1;
+      --link-color: #783b11;
+
+      --input-bg: #f5eedf;
+      --input-focus-bg: #fcf9f2;
+
+      --eq-bg: #f4ede0;
+      --table-head-bg: #e4d8c5;
+      --table-head-text: #261c14;
+      --table-zebra: rgba(139, 108, 66, 0.055);
+      --table-hover: rgba(139, 69, 19, 0.095);
+      --table-highlight: rgba(139, 69, 19, 0.13);
+
+      --callout-example-bg: #ebf0f4;
+      --callout-example-border: #3a6085;
+      --callout-example-text: #1b354b;
+
+      --callout-note-bg: #efe6d6;
+      --callout-note-border: #7a654b;
+      --callout-note-text: #382d20;
+
+      --callout-adv-bg: #eaf1e5;
+      --callout-adv-border: #2a6a24;
+      --callout-adv-text: #1f421a;
+
+      --callout-disadv-bg: #fbf1e2;
+      --callout-disadv-border: #b35912;
+      --callout-disadv-text: #66350c;
+
+      --callout-warn-bg: #fae9e4;
+      --callout-warn-border: #b43c2a;
+      --callout-warn-text: #5d2118;
+
+      --answer-bg: #f2eadc;
+      --mark-bg: #fde08d;
+      --mark-text: #261c14;
+
+      --shadow-sm: 0 1px 2px rgba(42, 32, 20, 0.06);
+      --shadow-paper: 0 10px 28px -6px rgba(42, 32, 20, 0.09), 0 2px 6px -1px rgba(42, 32, 20, 0.05);
+      --shadow-modal: 0 24px 48px -12px rgba(38, 28, 20, 0.36);
+      --modal-backdrop: rgba(38, 28, 20, 0.62);
+    }
+
+    /* Palette 2: Sage (Soft Green & E-Ink Eye-Strain Relief) */
+    [data-theme="sage"] {
+      --bg: #eaf0e9;
+      --header-bg: rgba(234, 240, 233, 0.94);
+      --surface: #f4f8f3;
+      --surface-subtle: #dde7dc;
+      --surface-border: #ccd8cb;
+      --surface-border-hover: #b1c4b0;
+
+      --text-heading: #142417;
+      --text-body: #27382a;
+      --text-muted: #516654;
+      --text-subtle: #6f8673;
+
+      --primary-accent: #1f5c34;
+      --accent-soft: #d7e6d9;
+      --accent-border: #b6cfb9;
+      --link-color: #194d2b;
+
+      --input-bg: #e5ede4;
+      --input-focus-bg: #f6faf5;
+
+      --eq-bg: #e8f0e7;
+      --table-head-bg: #d3e2d3;
+      --table-head-text: #142417;
+      --table-zebra: rgba(35, 86, 51, 0.05);
+      --table-hover: rgba(31, 92, 52, 0.10);
+      --table-highlight: rgba(31, 92, 52, 0.14);
+
+      --callout-example-bg: #e4edf3;
+      --callout-example-border: #2a6385;
+      --callout-example-text: #18374a;
+
+      --callout-note-bg: #e2ede2;
+      --callout-note-border: #4d6b52;
+      --callout-note-text: #223525;
+
+      --callout-adv-bg: #dceee0;
+      --callout-adv-border: #1b6527;
+      --callout-adv-text: #133f17;
+
+      --callout-disadv-bg: #faf2e4;
+      --callout-disadv-border: #9a5a14;
+      --callout-disadv-text: #643c10;
+
+      --callout-warn-bg: #f8eae6;
+      --callout-warn-border: #a33d2e;
+      --callout-warn-text: #592119;
+
+      --answer-bg: #e5efe4;
+      --mark-bg: #d9ee9a;
+      --mark-text: #142417;
+
+      --shadow-sm: 0 1px 2px rgba(20, 36, 23, 0.06);
+      --shadow-paper: 0 10px 28px -6px rgba(20, 36, 23, 0.09), 0 2px 6px -1px rgba(20, 36, 23, 0.05);
+      --shadow-modal: 0 24px 48px -12px rgba(20, 36, 23, 0.36);
+      --modal-backdrop: rgba(20, 36, 23, 0.62);
+    }
+
+    /* Palette 3: Charcoal (Low-Light Nighttime Reading) */
+    [data-theme="charcoal"] {
+      --bg: #181b20;
+      --header-bg: rgba(24, 27, 32, 0.94);
+      --surface: #21252d;
+      --surface-subtle: #2a2f3a;
+      --surface-border: #373e4b;
+      --surface-border-hover: #4f5869;
+
+      --text-heading: #edf0f5;
+      --text-body: #d2d7df;
+      --text-muted: #969fae;
+      --text-subtle: #737d8d;
+
+      --primary-accent: #60a5fa;
+      --accent-soft: #2a3648;
+      --accent-border: #3f526d;
+      --link-color: #7cb8fc;
+
+      --input-bg: #1b1e25;
+      --input-focus-bg: #262b34;
+
+      --eq-bg: #262b35;
+      --table-head-bg: #2c3340;
+      --table-head-text: #edf0f5;
+      --table-zebra: rgba(255, 255, 255, 0.03);
+      --table-hover: rgba(96, 165, 250, 0.11);
+      --table-highlight: rgba(96, 165, 250, 0.16);
+
+      --callout-example-bg: #1d2735;
+      --callout-example-border: #60a5fa;
+      --callout-example-text: #c9def8;
+
+      --callout-note-bg: #262b35;
+      --callout-note-border: #6f7c91;
+      --callout-note-text: #cfd5df;
+
+      --callout-adv-bg: #1a2a20;
+      --callout-adv-border: #4ade80;
+      --callout-adv-text: #bce8c9;
+
+      --callout-disadv-bg: #312519;
+      --callout-disadv-border: #fbbf24;
+      --callout-disadv-text: #f7d694;
+
+      --callout-warn-bg: #332022;
+      --callout-warn-border: #f87171;
+      --callout-warn-text: #f8c4c4;
+
+      --answer-bg: #1b1f27;
+      --mark-bg: #7c5c10;
+      --mark-text: #fff3c4;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-paper: 0 14px 34px -8px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.03);
+      --shadow-modal: 0 24px 50px -12px rgba(0, 0, 0, 0.72);
+      --modal-backdrop: rgba(8, 10, 14, 0.80);
+    }
+
+    /* Palette 4: Alabaster (Neutral Daylight Paper) */
+    [data-theme="alabaster"] {
+      --bg: #f8f6f0;
+      --header-bg: rgba(248, 246, 240, 0.94);
+      --surface: #ffffff;
+      --surface-subtle: #efece4;
+      --surface-border: #e0dacf;
+      --surface-border-hover: #cbbfac;
+
+      --text-heading: #1c1917;
+      --text-body: #383531;
+      --text-muted: #68635c;
+      --text-subtle: #878179;
+
+      --primary-accent: #1e3a5f;
+      --accent-soft: #e8eef5;
+      --accent-border: #c6d4e4;
+      --link-color: #193c69;
+
+      --input-bg: #faf8f3;
+      --input-focus-bg: #ffffff;
+
+      --eq-bg: #f7f5ef;
+      --table-head-bg: #eae6dd;
+      --table-head-text: #1c1917;
+      --table-zebra: rgba(30, 58, 95, 0.032);
+      --table-hover: rgba(30, 58, 95, 0.08);
+      --table-highlight: rgba(30, 58, 95, 0.12);
+
+      --callout-example-bg: #f1f5f9;
+      --callout-example-border: #1e3a5f;
+      --callout-example-text: #1d364f;
+
+      --callout-note-bg: #faf8f3;
+      --callout-note-border: #78716c;
+      --callout-note-text: #383531;
+
+      --callout-adv-bg: #f1f6f0;
+      --callout-adv-border: #25682c;
+      --callout-adv-text: #204624;
+
+      --callout-disadv-bg: #fdf7ee;
+      --callout-disadv-border: #b85d19;
+      --callout-disadv-text: #743a11;
+
+      --callout-warn-bg: #fdf0ee;
+      --callout-warn-border: #b91c1c;
+      --callout-warn-text: #691818;
+
+      --answer-bg: #f6f4ee;
+      --mark-bg: #fef08a;
+      --mark-text: #1c1917;
+
+      --shadow-sm: 0 1px 2px rgba(44, 38, 30, 0.05);
+      --shadow-paper: 0 10px 28px -6px rgba(44, 38, 30, 0.08), 0 2px 6px -1px rgba(44, 38, 30, 0.04);
+      --shadow-modal: 0 24px 48px -12px rgba(28, 25, 23, 0.34);
+      --modal-backdrop: rgba(28, 25, 23, 0.58);
+    }
+
+    /* ========================================================================
+       2. GLOBAL RESET & BASE CANVAS
+       ======================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.024'/%3E%3C/svg%3E");
+      color: var(--text-body);
+      font-family: var(--font-serif);
+      font-size: var(--fs-base);
+      line-height: var(--lh-body);
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color var(--duration-normal) ease, color var(--duration-normal) ease;
+    }
+
+    a {
+      color: var(--link-color);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    a:hover {
+      text-decoration-thickness: 2px;
+    }
+
+    button, input, select {
+      font-family: var(--font-sans);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--primary-accent);
+      outline-offset: 2px;
+    }
+
+    /* ========================================================================
+       3. STICKY READING COMFORT HEADER BAR & PROGRESS HAIRLINE
+       ======================================================================== */
+    .reader-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--surface-border);
+      transition: background-color var(--duration-normal) ease, border-color var(--duration-normal) ease;
+    }
+
+    .topbar-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      color: var(--text-heading);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+      transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease, transform var(--duration-fast) var(--ease-spring);
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--surface-border-hover);
+    }
+
+    .icon-btn:active {
+      transform: translateY(1px);
+    }
+
+    .topbar-location {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar-book-title {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .active-section-indicator {
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-heading);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Search Widget */
+    .search-box-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      width: 14px;
+      height: 14px;
+      color: var(--text-subtle);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: clamp(160px, 18vw, 260px);
+      background: var(--input-bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 7px;
+      padding: 6px 52px 6px 30px;
+      font-size: 0.82rem;
+      color: var(--text-heading);
+      transition: width var(--duration-normal) var(--ease-spring), background-color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      background: var(--input-focus-bg);
+      border-color: var(--primary-accent);
+      width: clamp(200px, 24vw, 320px);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-subtle);
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-subtle);
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      pointer-events: none;
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 28px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 4px;
+      display: none;
+    }
+
+    .search-clear-btn.visible {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-results-panel {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: min(440px, 92vw);
+      max-height: 68vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--surface-border-hover);
+      border-radius: 10px;
+      box-shadow: var(--shadow-modal);
+      z-index: 90;
+      display: none;
+      padding: 8px;
+    }
+
+    .search-results-panel.open {
+      display: block;
+    }
+
+    .search-meta-bar {
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 4px 8px 8px;
+      border-bottom: 1px solid var(--surface-border);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .search-result-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 8px 10px;
+      cursor: pointer;
+      color: var(--text-body);
+      transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+    }
+
+    .search-result-item:hover,
+    .search-result-item.is-selected {
+      background: var(--surface-subtle);
+      border-color: var(--surface-border);
+    }
+
+    .search-result-head {
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--primary-accent);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .search-result-page {
+      font-family: var(--font-mono);
+      color: var(--text-subtle);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .search-result-snippet {
+      font-family: var(--font-serif);
+      font-size: 0.85rem;
+      line-height: 1.45;
+      color: var(--text-body);
+    }
+
+    .search-result-snippet mark {
+      background: var(--mark-bg);
+      color: var(--mark-text);
+      border-radius: 2px;
+      padding: 0 2px;
+    }
+
+    .search-empty {
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 18px 10px;
+    }
+
+    /* Font Size Stepper */
+    .font-scale-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 7px;
+      padding: 2px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .font-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease;
+    }
+
+    .font-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text-heading);
+    }
+
+    /* 4-Theme Pill Switcher */
+    .theme-segmented {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .theme-pill-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all var(--duration-fast) ease;
+      user-select: none;
+    }
+
+    .theme-pill-btn:hover {
+      color: var(--text-heading);
+    }
+
+    .theme-pill-btn.active {
+      background: var(--surface);
+      border-color: var(--surface-border);
+      color: var(--text-heading);
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    [data-theme="charcoal"] .theme-pill-btn.active {
+      background: #333946;
+      border-color: #4f5869;
+      color: #ffffff;
+    }
+
+    .theme-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.22);
+      flex-shrink: 0;
+    }
+
+    [data-theme="charcoal"] .theme-dot {
+      border-color: rgba(255, 255, 255, 0.26);
+    }
+
+    .reading-progress-track {
+      width: 100%;
+      height: 2.5px;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    .reading-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--primary-accent);
+      transition: width 80ms linear;
+    }
+
+    /* ========================================================================
+       4. SHELL LAYOUT: LEFT COLLAPSIBLE BOOK SPINE + CENTERED PAPER SHEET
+       ======================================================================== */
+    .reader-shell {
+      display: flex;
+      align-items: flex-start;
+      width: 100%;
+      overflow-x: clip;
+      position: relative;
+    }
+
+    /* Left Book Spine / TOC Drawer */
+    .toc-drawer {
+      width: var(--spine-width);
+      flex: 0 0 var(--spine-width);
+      position: sticky;
+      top: var(--topbar-actual-height, var(--topbar-height));
+      height: calc(100vh - var(--topbar-actual-height, var(--topbar-height)));
+      background: var(--surface);
+      border-right: 1px solid var(--surface-border);
+      display: flex;
+      flex-direction: column;
+      z-index: 50;
+      transition:
+        margin-left var(--duration-normal) var(--ease-spring),
+        opacity var(--duration-normal) ease,
+        visibility var(--duration-normal) ease,
+        transform var(--duration-normal) var(--ease-spring);
+    }
+
+    body.toc-collapsed .toc-drawer {
+      margin-left: calc(-1 * var(--spine-width));
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Docked Sideways Collapse / Expand Arrowhead Handle (Desktop >= 1080px) */
+    .spine-edge-toggle {
+      position: sticky;
+      top: calc(var(--topbar-actual-height, var(--topbar-height)) + 22px);
+      align-self: flex-start;
+      flex: 0 0 auto;
+      z-index: 55;
+      width: 24px;
+      height: 48px;
+      margin-left: -12px;
+      margin-right: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--surface-border-hover);
+      border-radius: 999px;
+      color: var(--text-heading);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      padding: 0;
+      transition:
+        margin-left var(--duration-normal) var(--ease-spring),
+        width var(--duration-fast) ease,
+        border-radius var(--duration-fast) ease,
+        background-color var(--duration-fast) ease,
+        color var(--duration-fast) ease,
+        box-shadow var(--duration-fast) ease;
+    }
+
+    .spine-edge-toggle:hover {
+      background: var(--accent-soft);
+      border-color: var(--primary-accent);
+      color: var(--primary-accent);
+      box-shadow: var(--shadow-paper);
+    }
+
+    .spine-arrow-icon {
+      transition: transform var(--duration-normal) var(--ease-spring);
+    }
+
+    body.toc-collapsed .spine-edge-toggle {
+      margin-left: 0;
+      width: 28px;
+      height: 52px;
+      border-left: none;
+      border-radius: 0 10px 10px 0;
+      box-shadow: var(--shadow-paper);
+    }
+
+    body.toc-collapsed .spine-arrow-icon {
+      transform: rotate(180deg);
+    }
+
+    .toc-collapse-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      padding: 0;
+      transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+    }
+
+    .toc-collapse-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--primary-accent);
+    }
+
+    .toc-header {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--surface-border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .toc-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .toc-title-label {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-subtle);
+    }
+
+    .toc-close-mobile {
+      display: none;
+      background: none;
+      border: 1px solid var(--surface-border);
+      color: var(--text-muted);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .bookmark-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .bookmark-btn {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--text-heading);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: filter var(--duration-fast) ease;
+    }
+
+    .bookmark-btn > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+
+    .bookmark-btn:hover:not(:disabled) {
+      filter: brightness(0.97);
+    }
+
+    .bookmark-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .bookmark-pin-btn {
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      color: var(--text-body);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .bookmark-pin-btn:hover {
+      border-color: var(--surface-border-hover);
+      color: var(--text-heading);
+    }
+
+    .toc-nav {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 12px 12px 28px;
+      font-family: var(--font-sans);
+    }
+
+    .toc-nav ul,
+    .toc-nav ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .toc-nav ul ul,
+    .toc-nav ol ol {
+      padding-left: 14px;
+      margin-top: 2px;
+      border-left: 1px solid var(--surface-border);
+      margin-left: 8px;
+    }
+
+    .toc-nav li {
+      margin: 2px 0;
+    }
+
+    .toc-nav a {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.82rem;
+      line-height: 1.38;
+      color: var(--text-body);
+      border-left: 2.5px solid transparent;
+      transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+    }
+
+    .toc-nav a:hover {
+      background: var(--surface-subtle);
+      color: var(--text-heading);
+    }
+
+    .toc-nav a.is-active {
+      background: var(--accent-soft);
+      color: var(--text-heading);
+      font-weight: 700;
+      border-left-color: var(--primary-accent);
+    }
+
+    .toc-page-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-subtle);
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toc-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--modal-backdrop);
+      z-index: 45;
+    }
+
+    /* Main Reading Stage */
+    .reader-main {
+      flex: 1 1 0%;
+      min-width: 0;
+      padding: clamp(16px, 3vw, 36px) clamp(16px, 3vw, 40px) 64px;
+      transition: padding var(--duration-normal) var(--ease-spring);
+    }
+
+    /* Centered Paper Sheet */
+    .book-paper {
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      box-shadow: var(--shadow-paper);
+      padding: clamp(26px, 4.5vw, 56px) clamp(20px, 4.5vw, 60px) clamp(36px, 5vw, 68px) var(--gutter-left);
+      transition: background-color var(--duration-normal) ease, border-color var(--duration-normal) ease, max-width var(--duration-normal) var(--ease-spring);
+    }
+
+    .book-colophon {
+      max-width: 920px;
+      margin: 18px auto 0;
+      padding: 12px 18px;
+      font-family: var(--font-sans);
+      font-size: var(--fs-xs);
+      color: var(--text-subtle);
+      text-align: center;
+      border-top: 1px solid var(--surface-border);
+    }
+
+    /* ========================================================================
+       5. BOOK TYPOGRAPHY, PROSE MEASURE (68ch), & MARGINAL PAGE BADGES
+       ======================================================================== */
+    .book-paper h1,
+    .book-paper h2,
+    .book-paper h3,
+    .book-paper h4 {
+      font-family: var(--font-sans);
+      color: var(--text-heading);
+      letter-spacing: -0.02em;
+      max-width: var(--measure);
+      scroll-margin-top: calc(var(--topbar-actual-height, var(--topbar-height)) + 18px);
+    }
+
+    .book-paper h1 {
+      font-size: var(--fs-xl);
+      font-weight: 800;
+      line-height: var(--lh-tight);
+      margin: 2.2rem 0 0.85rem;
+    }
+
+    .book-paper h2 {
+      font-size: var(--fs-lg);
+      font-weight: 800;
+      line-height: var(--lh-snug);
+      margin: 2.1rem 0 0.75rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1.5px solid var(--surface-border);
+    }
+
+    .book-paper h3 {
+      font-size: var(--fs-md);
+      font-weight: 700;
+      line-height: var(--lh-snug);
+      margin: 1.65rem 0 0.55rem;
+    }
+
+    .book-paper h4 {
+      font-size: var(--fs-base);
+      font-weight: 700;
+      line-height: var(--lh-snug);
+      margin: 1.25rem 0 0.4rem;
+      color: var(--primary-accent);
+    }
+
+    .book-paper p {
+      font-family: var(--font-serif);
+      font-size: var(--fs-base);
+      line-height: var(--lh-body);
+      max-width: var(--measure);
+      margin: 0 0 1.05rem;
+      color: var(--text-body);
+      text-align: justify;
+      text-align-last: left;
+      hyphens: auto;
+      -webkit-hyphens: auto;
+      overflow-wrap: break-word;
+    }
+
+    .book-paper ul,
+    .book-paper ol {
+      font-family: var(--font-serif);
+      font-size: var(--fs-base);
+      line-height: var(--lh-body);
+      max-width: var(--measure);
+      margin: 0.4rem 0 1.15rem;
+      padding-left: 1.45rem;
+    }
+
+    /* Final Course Assessment Uniform Question & MCQ Typography */
+    .book-paper p.exam-question,
+    .exam-question {
+      margin: 1.25rem 0 0.45rem;
+      font-family: var(--font-serif);
+      font-size: var(--fs-base);
+      line-height: var(--lh-body);
+      color: var(--text-body);
+      max-width: var(--measure);
+      text-align: left;
+      hyphens: none;
+      -webkit-hyphens: none;
+    }
+
+    .exam-qnum {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      color: var(--primary-accent);
+      margin-right: 0.45rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Model Answers Uniform Question-Number Badges & Separators */
+    .book-paper p.answer-item-start,
+    .answer-item-start {
+      margin: 1.35rem 0 0.55rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--surface-border);
+      text-align: left;
+      hyphens: none;
+      -webkit-hyphens: none;
+    }
+
+    .book-paper h2 + .answer-item-start,
+    .model-answer-body > .answer-item-start:first-child {
+      margin-top: 0.5rem;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .answer-qnum {
+      display: inline-block;
+      font-family: var(--font-sans);
+      font-weight: 800;
+      color: var(--primary-accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 5px;
+      padding: 0 7px;
+      margin-right: 0.5rem;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.45;
+    }
+
+    .book-paper ul.mcq-options {
+      list-style: none;
+      padding-left: 1.55rem;
+      margin: 0.25rem 0 1.05rem;
+    }
+
+    .book-paper ul.mcq-options li {
+      margin-bottom: 0.28rem;
+      text-align: left;
+      hyphens: none;
+      -webkit-hyphens: none;
+    }
+
+    .mcq-opt-key {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      color: var(--text-heading);
+      margin-right: 0.35rem;
+    }
+
+    .book-paper li {
+      margin-bottom: 0.42rem;
+      text-align: justify;
+      text-align-last: left;
+      hyphens: auto;
+      -webkit-hyphens: auto;
+    }
+
+    .book-paper .callout-worked-example p,
+    .book-paper .worked-example p,
+    .book-paper .callout-note p,
+    .book-paper .callout-concept p,
+    .book-paper .callout-important p,
+    .book-paper .callout-advantage p,
+    .book-paper .callout-disadvantage p,
+    .book-paper .callout-warning p,
+    .book-paper .callout-caution p,
+    .book-paper .question-card p,
+    .book-paper .model-answer-body p,
+    .book-paper .model-answer-panel p,
+    .book-paper .callout-note li,
+    .book-paper .callout-advantage li,
+    .book-paper .callout-disadvantage li,
+    .book-paper .callout-warning li,
+    .book-paper .question-card li,
+    .book-paper .model-answer-body li,
+    .book-paper .section-cover-subtitle,
+    .book-paper .book-figure figcaption,
+    .book-paper .response-sheet p {
+      text-align: left;
+      hyphens: none;
+      -webkit-hyphens: none;
+    }
+
+    .book-paper li::marker {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      color: var(--primary-accent);
+    }
+
+    .book-paper blockquote {
+      max-width: var(--measure);
+      margin: 1.25rem 0;
+      padding: 0.7rem 1.15rem;
+      border-left: 3px solid var(--primary-accent);
+      background: var(--surface-subtle);
+      border-radius: 0 6px 6px 0;
+    }
+
+    .book-paper hr {
+      border: 0;
+      border-top: 1px solid var(--surface-border);
+      margin: 2rem 0;
+    }
+
+    /* Sections & Marginal Printed Page Badges (p. 4) */
+    .book-section {
+      margin-bottom: 3rem;
+      scroll-margin-top: calc(var(--topbar-actual-height, var(--topbar-height)) + 18px);
+    }
+
+    .book-page {
+      position: relative;
+      padding-top: 0.25rem;
+      scroll-margin-top: calc(var(--topbar-actual-height, var(--topbar-height)) + 18px);
+    }
+
+    .book-page + .book-page {
+      margin-top: 1.75rem;
+      padding-top: 1.35rem;
+      border-top: 1px dashed var(--surface-border);
+    }
+
+    .page-marker,
+    .printed-page-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      border-radius: 5px;
+      padding: 2px 7px;
+      line-height: 1.35;
+      margin-bottom: 0.65rem;
+      user-select: none;
+    }
+
+    @media (min-width: 900px) {
+      .book-page > .page-marker,
+      .book-page > .printed-page-badge {
+        position: absolute;
+        left: calc(-1 * var(--gutter-left) + 12px);
+        top: 0.35rem;
+        width: calc(var(--gutter-left) - 24px);
+        justify-content: flex-end;
+        background: transparent;
+        border: none;
+        border-right: 2px solid var(--surface-border);
+        border-radius: 0;
+        padding: 1px 8px 1px 0;
+        margin-bottom: 0;
+      }
+
+      .book-page:has(> .steam-table-wrap) > .page-marker,
+      .book-page:has(> .steam-table-wrap) > .printed-page-badge {
+        position: static;
+        width: auto;
+        justify-content: center;
+        background: var(--surface-subtle);
+        border: 1px solid var(--surface-border);
+        border-radius: 5px;
+        padding: 2px 8px;
+        margin-bottom: 0.65rem;
+        margin-left: calc(-1 * var(--gutter-left) + 20px);
+      }
+
+      .book-page + .book-page > .page-marker,
+      .book-page + .book-page > .printed-page-badge {
+        top: 1.45rem;
+      }
+    }
+
+    /* ========================================================================
+       6. SECTION COVER PLATES & BRAND LOGO
+       ======================================================================== */
+    .book-brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid var(--text-heading);
+      flex-wrap: wrap;
+    }
+
+    .book-brand-logo {
+      max-height: 46px;
+      width: auto;
+      background: #ffffff;
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--surface-border);
+    }
+
+    .section-cover {
+      background: var(--surface-subtle);
+      border: 1px solid var(--surface-border);
+      border-top: 4px solid var(--primary-accent);
+      border-radius: 8px;
+      padding: clamp(18px, 3vw, 28px);
+      margin: 0 0 2rem;
+      display: grid;
+      gap: 16px;
+      scroll-margin-top: calc(var(--topbar-actual-height, var(--topbar-height)) + 18px);
+    }
+
+    .section-cover-kicker {
+      font-family: var(--font-sans);
+      font-size: var(--fs-xs);
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--primary-accent);
+    }
+
+    .section-cover-title {
+      font-family: var(--font-sans);
+      font-size: var(--fs-xl);
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text-heading);
+      margin: 0;
+    }
+
+    .section-cover-subtitle {
+      font-family: var(--font-serif);
+      font-size: var(--fs-md);
+      color: var(--text-muted);
+      margin: 0;
+      max-width: var(--measure);
+    }
+
+    .section-cover-art {
+      background: #ffffff;
+      border: 1px solid var(--surface-border);
+      border-radius: 6px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .section-cover-art img {
+      max-width: 100%;
+      max-height: 420px;
+      width: auto;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      cursor: zoom-in;
+    }
+
+    /* ========================================================================
+       7. FIGURE MATTING (#ffffff) & CLICK-TO-ZOOM LIGHTBOX
+       ======================================================================== */
+    .book-figure {
+      margin: 1.5rem 0 1.75rem;
+      padding: 0;
+    }
+
+    .book-figure-mat {
+      background: #ffffff;
+      border: 1px solid var(--surface-border);
+      border-radius: 7px;
+      padding: clamp(10px, 1.8vw, 18px);
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+      position: relative;
+      transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+    }
+
+    .book-figure-mat:hover {
+      border-color: var(--surface-border-hover);
+      box-shadow: var(--shadow-paper);
+    }
+
+    /* Fallback when img sits directly inside .book-figure without .book-figure-mat */
+    .book-figure > img {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--surface-border);
+      border-radius: 7px;
+      padding: clamp(10px, 1.8vw, 18px);
+      box-shadow: var(--shadow-sm);
+      cursor: zoom-in;
+    }
+
+    .book-figure-mat img {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      max-height: 540px;
+      width: auto;
+      height: auto;
+      cursor: zoom-in;
+    }
+
+    .figure-zoom-hint {
+      position: absolute;
+      right: 10px;
+      bottom: 8px;
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #475569;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 2px 6px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--duration-fast) ease;
+    }
+
+    .book-figure-mat:hover .figure-zoom-hint {
+      opacity: 1;
+    }
+
+    .book-figure figcaption {
+      font-family: var(--font-sans);
+      font-size: var(--fs-sm);
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin-top: 0.65rem;
+      max-width: var(--measure);
+    }
+
+    .book-figure figcaption strong,
+    .fig-label {
+      color: var(--primary-accent);
+      font-weight: 700;
+    }
+
+    /* Question 25 Compact 2x2 Diagram Options Grid */
+    .q25-options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      max-width: var(--measure);
+      margin: 0.75rem 0 1.4rem;
+    }
+
+    .q25-options-grid .book-figure {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .q25-options-grid .book-figure-mat {
+      padding: 8px 10px;
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .q25-options-grid .book-figure-mat img {
+      max-height: 140px;
+      width: auto;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .book-paper .q25-options-grid .book-figure figcaption,
+    .q25-options-grid .q25-opt-badge {
+      font-size: 0.82rem;
+      margin-top: 0.35rem;
+      text-align: center;
+    }
+
+    .q25-options-grid .q25-opt-badge {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      color: var(--primary-accent);
+    }
+
+    /* Lightbox Modal */
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(5px);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .lightbox-backdrop.open {
+      display: flex;
+    }
+
+    .lightbox-dialog {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 12px;
+      max-width: 94vw;
+      max-height: 92vh;
+      width: min(1060px, 94vw);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+    }
+
+    .lightbox-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--surface-border);
+      background: var(--surface-subtle);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      color: var(--text-heading);
+    }
+
+    .lightbox-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lightbox-stage {
+      flex: 1 1 auto;
+      overflow: auto;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+    }
+
+    .lightbox-img-mat {
+      background: #ffffff;
+      border: 1px solid var(--surface-border);
+      border-radius: 6px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .lightbox-img-mat img {
+      display: block;
+      max-width: 86vw;
+      max-height: 70vh;
+      width: auto;
+      height: auto;
+      cursor: zoom-in;
+      transition: transform var(--duration-fast) ease;
+    }
+
+    .lightbox-img-mat img.zoomed {
+      max-width: none;
+      max-height: none;
+      cursor: zoom-out;
+    }
+
+    .lightbox-caption {
+      padding: 10px 16px;
+      border-top: 1px solid var(--surface-border);
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      line-height: 1.48;
+      color: var(--text-body);
+      background: var(--surface);
+    }
+
+    /* ========================================================================
+       8. KATEX EQUATION STYLING (INLINE + FRAMED DISPLAY PLATES)
+       ======================================================================== */
+    .katex {
+      font-size: 1.04em;
+      color: inherit;
+    }
+
+    .katex-display,
+    .equation-block {
+      background: var(--eq-bg);
+      border: 1px solid var(--surface-border);
+      border-left: 3px solid var(--primary-accent);
+      border-radius: 6px;
+      padding: 0.85rem 1.2rem;
+      margin: 1.25rem 0;
+      max-width: var(--measure);
+      overflow-x: auto;
+      overflow-y: hidden;
+      text-align: center;
+    }
+
+    .equation-block .katex-display {
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin: 0;
+      max-width: 100%;
+      border-radius: 0;
+    }
+
+    .equation-block {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .equation-block > .eq-body {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+    }
+
+    .equation-num {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* ========================================================================
+       9. LANDSCAPE STEAM TABLES & RESPONSIVE TECHNICAL TABLES
+       ======================================================================== */
+    .table-wrap,
+    .steam-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: visible;
+      max-height: none;
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      margin: 1.4rem 0 1.65rem;
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media (min-width: 900px) {
+      .steam-table-wrap,
+      .discharge-table-wrap {
+        width: auto;
+        margin-left: calc(-1 * var(--gutter-left) + 20px);
+        margin-right: calc(-1 * clamp(20px, 4.5vw, 60px) + 20px);
+        overflow-x: visible;
+        overflow-y: visible;
+      }
+
+      .steam-table-wrap .table-caption,
+      .steam-table-wrap .steam-filter-bar,
+      .discharge-table-wrap .table-caption {
+        border-top-left-radius: 7px;
+        border-top-right-radius: 7px;
+      }
+
+      table.steam-table {
+        table-layout: fixed;
+      }
+
+      table.steam-table thead th {
+        top: var(--topbar-actual-height, var(--topbar-height));
+        z-index: 4;
+      }
+
+      table.steam-table colgroup col:nth-child(1),
+      table.steam-table th:nth-child(1),
+      table.steam-table tr:not(.steam-page-divider) td:nth-child(1) { width: 11%; }
+      table.steam-table th:nth-child(2),
+      table.steam-table td:nth-child(2) { width: 12%; }
+      table.steam-table th:nth-child(3),
+      table.steam-table td:nth-child(3) { width: 13%; }
+      table.steam-table th:nth-child(4),
+      table.steam-table td:nth-child(4) { width: 16%; }
+      table.steam-table th:nth-child(5),
+      table.steam-table td:nth-child(5) { width: 18%; }
+      table.steam-table th:nth-child(6),
+      table.steam-table td:nth-child(6) { width: 15%; }
+      table.steam-table th:nth-child(7),
+      table.steam-table td:nth-child(7) { width: 15%; }
+    }
+
+    .table-caption {
+      font-family: var(--font-sans);
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      color: var(--text-heading);
+      padding: 10px 14px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--surface-border);
+    }
+
+    .book-paper table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-family: var(--font-sans);
+      font-size: var(--fs-sm);
+      line-height: 1.42;
+    }
+
+    .book-paper thead th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: var(--table-head-bg);
+      color: var(--table-head-text);
+      font-weight: 700;
+      text-align: left;
+      padding: 9px 11px;
+      border-bottom: 2px solid var(--surface-border-hover);
+      border-right: 1px solid var(--surface-border);
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
+
+    .book-paper thead th:last-child {
+      border-right: none;
+    }
+
+    .book-paper tbody td {
+      padding: 7px 11px;
+      border-bottom: 1px solid var(--surface-border);
+      border-right: 1px solid var(--surface-border);
+      color: var(--text-body);
+      vertical-align: top;
+    }
+
+    .book-paper tbody td:last-child {
+      border-right: none;
+    }
+
+    .book-paper tbody tr:nth-child(even) td {
+      background: var(--table-zebra);
+    }
+
+    .book-paper tbody tr:hover td {
+      background: var(--table-hover);
+    }
+
+    .book-paper tbody tr.row-highlight td {
+      background: var(--table-highlight);
+      font-weight: 700;
+      color: var(--text-heading);
+    }
+
+    /* Numeric tabular alignment for Steam Tables; readable wrapped prose for Discharge Table */
+    table.steam-table th,
+    table.steam-table td,
+    td.num,
+    th.num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    table.steam-table thead th {
+      text-align: right;
+      font-family: var(--font-sans);
+      font-size: clamp(0.70rem, 0.22vw + 0.65rem, 0.78rem);
+      line-height: 1.28;
+      padding: 8px 6px;
+      white-space: normal;
+      overflow-wrap: break-word;
+      vertical-align: bottom;
+      min-width: 0;
+    }
+
+    table.steam-table thead th .katex {
+      font-size: 0.96em;
+    }
+
+    table.steam-table tbody td {
+      font-size: clamp(0.75rem, 0.2vw + 0.71rem, 0.84rem);
+      padding: 5px 6px;
+    }
+
+    table.steam-table td:first-child,
+    table.steam-table th:first-child {
+      text-align: right;
+    }
+
+    /* Unified Steam Table Quick Filter & Page Dividers */
+    .steam-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--surface-border);
+      font-family: var(--font-sans);
+    }
+
+    .steam-filter-bar label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-heading);
+      white-space: nowrap;
+    }
+
+    .steam-filter-input {
+      flex: 1 1 220px;
+      min-width: 160px;
+      max-width: 380px;
+      background: var(--input-bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      color: var(--text-heading);
+      transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+    }
+
+    .steam-filter-input:focus {
+      outline: none;
+      background: var(--input-focus-bg);
+      border-color: var(--primary-accent);
+    }
+
+    .steam-filter-input::placeholder {
+      color: var(--text-subtle);
+    }
+
+    .steam-filter-count {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    table.steam-table tbody tr.steam-page-divider td {
+      background: var(--surface-subtle);
+      color: var(--primary-accent);
+      font-family: var(--font-sans);
+      font-size: var(--fs-xs);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-align: left;
+      white-space: normal;
+      padding: 7px 12px;
+      border-top: 1px solid var(--surface-border-hover);
+      border-bottom: 1px solid var(--surface-border-hover);
+      scroll-margin-top: calc(var(--topbar-actual-height, var(--topbar-height)) + 52px);
+    }
+
+    table.steam-table tbody tr.steam-page-divider:hover td {
+      background: var(--surface-subtle);
+    }
+
+    table.discharge-table thead th,
+    table.discharge-table tbody td {
+      font-family: var(--font-serif);
+      text-align: left;
+      white-space: normal;
+    }
+
+    table.discharge-table thead th {
+      font-family: var(--font-sans);
+      min-width: 140px;
+    }
+
+    /* ========================================================================
+       10. PEDAGOGICAL CALLOUT CARDS (WORKED EXAMPLE, NOTE, PROS/CONS)
+       ======================================================================== */
+    .book-callout,
+    .worked-example,
+    .callout-worked-example,
+    .callout-note,
+    .callout-concept,
+    .callout-important,
+    .callout-warning,
+    .callout-caution,
+    .callout-advantage,
+    .callout-disadvantage {
+      max-width: var(--measure);
+      border-radius: 7px;
+      padding: 14px 18px;
+      margin: 1.3rem 0;
+      border: 1px solid var(--surface-border);
+      border-left-width: 4px;
+    }
+
+    .callout-worked-example,
+    .worked-example {
+      background: var(--callout-example-bg);
+      border-left-color: var(--callout-example-border);
+      color: var(--callout-example-text);
+    }
+
+    .callout-note,
+    .callout-concept,
+    .callout-important {
+      background: var(--callout-note-bg);
+      border-left-color: var(--callout-note-border);
+      color: var(--callout-note-text);
+    }
+
+    .callout-advantage {
+      background: var(--callout-adv-bg);
+      border-left-color: var(--callout-adv-border);
+      color: var(--callout-adv-text);
+    }
+
+    .callout-disadvantage {
+      background: var(--callout-disadv-bg);
+      border-left-color: var(--callout-disadv-border);
+      color: var(--callout-disadv-text);
+    }
+
+    .callout-warning,
+    .callout-caution {
+      background: var(--callout-warn-bg);
+      border-left-color: var(--callout-warn-border);
+      color: var(--callout-warn-text);
+    }
+
+    .callout-header,
+    .worked-example-title {
+      font-family: var(--font-sans);
+      font-size: var(--fs-xs);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .book-callout p:last-child,
+    .worked-example p:last-child,
+    .callout-worked-example p:last-child,
+    .callout-note p:last-child,
+    .callout-advantage p:last-child,
+    .callout-disadvantage p:last-child,
+    .callout-warning p:last-child {
+      margin-bottom: 0;
+    }
+
+    .pros-cons-grid,
+    .advantages-disadvantages {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      max-width: var(--measure);
+      margin: 1.3rem 0;
+    }
+
+    .pros-cons-grid > *,
+    .advantages-disadvantages > * {
+      margin: 0;
+    }
+
+    /* ========================================================================
+       11. SELF-ASSESSMENTS & MODEL ANSWER TOGGLES
+       ======================================================================== */
+    .assessment-section {
+      margin-top: 2rem;
+    }
+
+    .assessment-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 1rem;
+      max-width: var(--measure);
+      flex-wrap: wrap;
+    }
+
+    .question-card {
+      max-width: var(--measure);
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      padding: 15px 18px;
+      margin: 1rem 0;
+    }
+
+    .question-num {
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      font-weight: 800;
+      color: var(--primary-accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.35rem;
+      display: inline-block;
+    }
+
+    details.model-answer {
+      margin-top: 0.75rem;
+      border: 1px solid var(--surface-border);
+      border-radius: 6px;
+      background: var(--answer-bg);
+      overflow: hidden;
+    }
+
+    details.model-answer > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 8px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary-accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.model-answer > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.model-answer > summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    details.model-answer[open] > summary {
+      border-bottom: 1px solid var(--surface-border);
+    }
+
+    details.model-answer[open] > summary::after {
+      content: "−";
+    }
+
+    .model-answer-body,
+    .model-answer-panel {
+      padding: 12px 14px;
+      font-family: var(--font-serif);
+      font-size: 0.96em;
+      line-height: 1.62;
+    }
+
+    .model-answer-toggle {
+      margin-top: 0.65rem;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--text-heading);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .model-answer-panel {
+      margin-top: 0.55rem;
+      border: 1px solid var(--surface-border);
+      border-radius: 6px;
+      background: var(--answer-bg);
+    }
+
+    /* ========================================================================
+       12. FINAL COURSE ASSESSMENT RESPONSE SHEET (30 QUESTIONS)
+       ======================================================================== */
+    .response-sheet {
+      margin: 2rem 0;
+      border: 1px solid var(--surface-border);
+      border-radius: 8px;
+      background: var(--surface);
+      padding: clamp(16px, 3vw, 26px);
+    }
+
+    .rs-candidate-card {
+      border: 1px solid var(--surface-border);
+      border-radius: 7px;
+      background: var(--surface-subtle);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-family: var(--font-sans);
+    }
+
+    .rs-cand-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--surface-border);
+    }
+
+    .rs-cand-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text-heading);
+      line-height: 1.35;
+    }
+
+    .rs-cand-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .rs-cand-reset {
+      background: transparent;
+      border: 1px solid var(--surface-border);
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color var(--duration-fast) ease, color var(--duration-fast) ease;
+    }
+
+    .rs-cand-reset:hover {
+      border-color: var(--primary-accent);
+      color: var(--primary-accent);
+    }
+
+    .rs-cand-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+      margin-top: 12px;
+    }
+
+    .rs-cand-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rs-cand-field label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .rs-cand-input,
+    .rs-cand-textarea {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      color: var(--text-heading);
+      transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+    }
+
+    .rs-cand-textarea {
+      resize: vertical;
+      min-height: 52px;
+      line-height: 1.4;
+    }
+
+    .rs-cand-input:focus,
+    .rs-cand-textarea:focus {
+      outline: none;
+      background: var(--input-focus-bg);
+      border-color: var(--primary-accent);
+    }
+
+    .response-sheet-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--surface-border);
+      font-family: var(--font-sans);
+    }
+
+    .response-sheet-status {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-heading);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .response-sheet-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .response-sheet-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px 12px;
+    }
+
+    .rs-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 1px solid var(--surface-border);
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+    }
+
+    .rs-row.is-answered {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .rs-row.is-correct {
+      background: var(--callout-adv-bg);
+      border-color: var(--callout-adv-border);
+    }
+
+    .rs-row.is-incorrect {
+      background: var(--callout-warn-bg);
+      border-color: var(--callout-warn-border);
+    }
+
+    .rs-qnum {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-heading);
+      min-width: 34px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rs-options {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rs-opt-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-body);
+      user-select: none;
+    }
+
+    .rs-opt-label.is-selected,
+    .rs-opt-label:has(input[type="radio"]:checked) {
+      color: var(--primary-accent);
+      font-weight: 800;
+    }
+
+    .rs-opt-label input[type="radio"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary-accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .response-sheet-note {
+      font-family: var(--font-sans);
+      font-size: var(--fs-sm);
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin: 0 0 14px;
+      max-width: var(--measure);
+      text-align: left;
+    }
+
+    /* Interactive Home Study Log (pp. 93-94) */
+    .study-log-interactive {
+      margin: 1.5rem 0 2rem;
+    }
+
+    .study-log-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: var(--measure);
+      margin: 0 0 1rem;
+      font-family: var(--font-sans);
+    }
+
+    .study-log-field label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-heading);
+    }
+
+    .study-log-input,
+    .study-log-textarea,
+    .study-log-date,
+    .study-log-hours {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--surface-border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      color: var(--text-heading);
+      transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+    }
+
+    .study-log-textarea {
+      resize: vertical;
+      min-height: 54px;
+    }
+
+    .study-log-hours {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .study-log-input:focus,
+    .study-log-textarea:focus,
+    .study-log-date:focus,
+    .study-log-hours:focus {
+      outline: none;
+      background: var(--input-focus-bg);
+      border-color: var(--primary-accent);
+    }
+
+    .study-log-total-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      max-width: var(--measure);
+      padding: 12px 16px;
+      margin: 1rem 0 0;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 8px;
+      font-family: var(--font-sans);
+    }
+
+    .study-log-total-wrap {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .study-log-total-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-heading);
+    }
+
+    .study-log-total-value {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary-accent);
+    }
+
+    .study-log-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Search Jump Pulse */
+    .search-hit-pulse {
+      animation: searchHitPulse 1.8s var(--ease-spring);
+    }
+
+    @keyframes searchHitPulse {
+      0% { box-shadow: 0 0 0 3px var(--primary-accent); background-color: var(--accent-soft); }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+
+    /* Toast Notification */
+    .reader-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 140;
+      background: var(--text-heading);
+      color: var(--surface);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-modal);
+      display: none;
+    }
+
+    .reader-toast.visible {
+      display: block;
+    }
+
+    /* ========================================================================
+       13. RESPONSIVE BREAKPOINTS (TABLET & MOBILE)
+       ======================================================================== */
+    @media (max-width: 1079px) {
+      .spine-edge-toggle,
+      .toc-collapse-btn {
+        display: none;
+      }
+
+      .toc-drawer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        height: 100vh;
+        width: min(310px, 86vw);
+        transform: translateX(-100%);
+        margin-left: 0 !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+        z-index: 100;
+        box-shadow: var(--shadow-modal);
+      }
+
+      body.toc-mobile-open .toc-drawer {
+        transform: translateX(0);
+      }
+
+      body.toc-mobile-open .toc-backdrop {
+        display: block;
+      }
+
+      .toc-close-mobile {
+        display: inline-flex;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar-inner {
+        padding: 8px 12px;
+        gap: 8px;
+      }
+
+      .topbar-location {
+        display: none;
+      }
+
+      .search-input {
+        width: 140px;
+        padding-right: 26px;
+      }
+
+      .search-input:focus {
+        width: 185px;
+      }
+
+      .search-kbd {
+        display: none;
+      }
+
+      .theme-pill-btn span.theme-name {
+        display: none;
+      }
+
+      .theme-pill-btn {
+        padding: 5px 7px;
+      }
+
+      .book-paper {
+        border-radius: 6px;
+        padding: 22px 16px 32px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .response-sheet-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 719px) {
+      .book-paper p,
+      .book-paper li {
+        text-align: left;
+        hyphens: none;
+        -webkit-hyphens: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .q25-options-grid,
+      .rs-cand-fields {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .response-sheet-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ========================================================================
+       14. PRINT / PDF MEDIA RULES (CLEAN A4 TEXTBOOK OUTPUT)
+       ======================================================================== */
+    @page {
+      size: A4 portrait;
+      margin: 18mm 16mm 18mm 16mm;
+    }
+
+    @media print {
+      .reader-topbar,
+      .toc-drawer,
+      .spine-edge-toggle,
+      .toc-collapse-btn,
+      .toc-backdrop,
+      .lightbox-backdrop,
+      .search-results-panel,
+      .reader-toast,
+      .figure-zoom-hint,
+      .response-sheet-actions,
+      .assessment-toolbar,
+      .model-answer-toggle,
+      .steam-filter-bar,
+      .study-log-actions {
+        display: none !important;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #111827 !important;
+        font-size: 10.5pt !important;
+        line-height: 1.52 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .reader-shell,
+      .reader-main {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .book-paper {
+        max-width: 100% !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+
+      .book-page > .page-marker,
+      .book-page > .printed-page-badge {
+        position: static !important;
+        width: auto !important;
+        border: 0.5pt solid #cbd5e1 !important;
+        border-radius: 3px !important;
+        padding: 1px 6px !important;
+        margin-bottom: 6pt !important;
+        background: #f8fafc !important;
+        color: #475569 !important;
+      }
+
+      h1, h2, h3, h4,
+      .exam-question {
+        color: #0f172a !important;
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+
+      .book-paper ul.mcq-options {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .book-figure,
+      .katex-display,
+      .equation-block,
+      .book-callout,
+      .worked-example,
+      .callout-worked-example,
+      .callout-note,
+      .callout-advantage,
+      .callout-disadvantage,
+      .callout-warning,
+      .question-card,
+      .section-cover {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .table-wrap,
+      .steam-table-wrap {
+        max-height: none !important;
+        overflow: visible !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+
+      thead {
+        display: table-header-group;
+      }
+
+      thead th {
+        position: static !important;
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+      }
+
+      details.model-answer .model-answer-body,
+      .model-answer-panel:not([hidden]) {
+        display: block !important;
+      }
+
+      details.model-answer::details-content {
+        display: block !important;
+        content-visibility: visible !important;
+      }
+
+      .study-log-input,
+      .study-log-textarea,
+      .study-log-date,
+      .study-log-hours {
+        background: #ffffff !important;
+        border: 0.5pt solid #94a3b8 !important;
+        color: #111827 !important;
+      }
+
+      .q25-options-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .q25-options-grid .book-figure-mat img {
+        max-height: 140px !important;
+      }
+
+      .rs-candidate-card {
+        background: #ffffff !important;
+        border: 1pt solid #64748b !important;
+        border-radius: 4pt !important;
+        padding: 10pt 12pt !important;
+        margin-bottom: 10pt !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .rs-cand-header {
+        border-bottom-color: #cbd5e1 !important;
+      }
+
+      .rs-cand-title {
+        color: #0f172a !important;
+      }
+
+      .rs-cand-subtitle,
+      .rs-cand-field label {
+        color: #475569 !important;
+      }
+
+      .rs-cand-reset {
+        display: none !important;
+      }
+
+      .rs-cand-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8pt 14pt !important;
+      }
+
+      .rs-cand-input,
+      .rs-cand-textarea {
+        background: transparent !important;
+        border: none !important;
+        border-bottom: 0.75pt solid #334155 !important;
+        border-radius: 0 !important;
+        padding: 2pt 2pt !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+        resize: none !important;
+      }
+
+      .response-sheet-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px 10px !important;
+      }
+
+      .rs-row {
+        background: #ffffff !important;
+        border: 0.75pt solid #94a3b8 !important;
+        padding: 4pt 7pt !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .rs-row.is-answered {
+        background: #f8fafc !important;
+        border-color: #1e293b !important;
+      }
+
+      .rs-opt-label.is-selected,
+      .rs-opt-label:has(input[type="radio"]:checked) {
+        font-weight: 800 !important;
+        color: #0f172a !important;
+        text-decoration: underline;
+      }
+
+      .rs-opt-label input[type="radio"] {
+        accent-color: #0f172a !important;
+      }
+
+      body.print-response-sheet-only .book-brand-bar,
+      body.print-response-sheet-only .book-colophon,
+      body.print-response-sheet-only .book-section:not(#section-final),
+      body.print-response-sheet-only #section-final .book-page:not(.response-sheet-page),
+      body.print-response-sheet-only #section-final .book-callout,
+      body.print-response-sheet-only #section-final .response-sheet-page > :not(#final-response-sheet) {
+        display: none !important;
+      }
+
+      body.print-response-sheet-only #section-final {
+        margin: 0 !important;
+      }
+
+      body.print-response-sheet-only .response-sheet-page {
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        border-top: none !important;
+      }
+
+      body.print-response-sheet-only #final-response-sheet {
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto !important;
+      }
+
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Reading Comfort Bar -->
+  <header class="reader-topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button type="button" id="tocToggleBtn" class="icon-btn" aria-expanded="true" aria-controls="tocDrawer" title="Toggle Contents Spine">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+          <span>Contents</span>
+        </button>
+        <div class="topbar-location">
+          <span class="topbar-book-title">{{BOOK_TITLE}}</span>
+          <span id="activeSectionIndicator" class="active-section-indicator">{{BOOK_SUBTITLE}}</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <!-- Full-Text Search -->
+        <div class="search-box-wrap" id="searchContainer">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="bookSearchInput" class="search-input" placeholder="Search book..." aria-label="Search full book text" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="searchResultsPanel" aria-autocomplete="list" aria-activedescendant="">
+          <button type="button" id="bookSearchClear" class="search-clear-btn" aria-label="Clear search">&times;</button>
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          <div id="searchResultsPanel" class="search-results-panel" role="listbox" aria-label="Search results"></div>
+        </div>
+
+        <!-- Font Size Controls -->
+        <div class="font-scale-group" role="group" aria-label="Text size controls">
+          <button type="button" id="fontDecBtn" class="font-btn" title="Decrease font size">A-</button>
+          <button type="button" id="fontResetBtn" class="font-btn" title="Reset font size (100%)">A</button>
+          <button type="button" id="fontIncBtn" class="font-btn" title="Increase font size">A+</button>
+        </div>
+
+        <!-- 4-Theme Reading Comfort Pill Switcher -->
+        <div class="theme-segmented" id="themePills" role="radiogroup" aria-label="Reading comfort palette">
+          <button type="button" class="theme-pill-btn active" data-theme="sepia" role="radio" aria-checked="true" title="Sepia: Warm Cream &amp; Sepia paper (Zero glare)">
+            <span class="theme-dot" style="background: #e8dfcf;"></span>
+            <span class="theme-name">Sepia</span>
+          </button>
+          <button type="button" class="theme-pill-btn" data-theme="sage" role="radio" aria-checked="false" title="Sage: Soft Green &amp; E-Ink eye-strain relief">
+            <span class="theme-dot" style="background: #cfe0cf;"></span>
+            <span class="theme-name">Sage</span>
+          </button>
+          <button type="button" class="theme-pill-btn" data-theme="charcoal" role="radio" aria-checked="false" title="Charcoal: Muted dark gray for low-light reading">
+            <span class="theme-dot" style="background: #2b2f38;"></span>
+            <span class="theme-name">Charcoal</span>
+          </button>
+          <button type="button" class="theme-pill-btn" data-theme="alabaster" role="radio" aria-checked="false" title="Alabaster: Crisp neutral daylight paper">
+            <span class="theme-dot" style="background: #ffffff;"></span>
+            <span class="theme-name">Alabaster</span>
+          </button>
+        </div>
+
+        <!-- Print / PDF -->
+        <button type="button" id="printBookBtn" class="icon-btn" title="Print or Save as PDF">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>Print / PDF</span>
+        </button>
+      </div>
+    </div>
+    <div class="reading-progress-track" aria-hidden="true">
+      <div class="reading-progress-fill" id="readingProgressBar"></div>
+    </div>
+  </header>
+
+  <div class="reader-shell">
+    <div id="tocBackdrop" class="toc-backdrop" aria-hidden="true"></div>
+
+    <!-- Left Collapsible Book Spine / TOC Drawer -->
+    <aside id="tocDrawer" class="toc-drawer" aria-label="Book Spine Table of Contents">
+      <div class="toc-header">
+        <div class="toc-title-row">
+          <span class="toc-title-label">Book Spine &middot; Contents</span>
+          <button type="button" id="tocCollapseBtn" class="toc-collapse-btn" aria-label="Collapse contents panel" title="Collapse contents panel">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button type="button" id="tocCloseMobileBtn" class="toc-close-mobile" aria-label="Close Contents">&times;</button>
+        </div>
+        <div class="bookmark-bar">
+          <button type="button" id="resumeBookmarkBtn" class="bookmark-btn" disabled title="Resume last saved reading position">
+            <span id="resumeBookmarkLabel">No bookmark yet</span>
+          </button>
+          <button type="button" id="saveBookmarkBtn" class="bookmark-pin-btn" title="Pin current reading position">Pin</button>
+        </div>
+      </div>
+      <nav id="tocNav" class="toc-nav" aria-label="Table of contents">
+{{TOC_HTML}}
+      </nav>
+    </aside>
+
+    <!-- Sideways Collapse / Expand Arrowhead Toggle -->
+    <button type="button" id="tocEdgeToggleBtn" class="spine-edge-toggle" aria-expanded="true" aria-controls="tocDrawer" aria-label="Collapse contents panel" title="Collapse contents panel">
+      <svg class="spine-arrow-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+
+    <!-- Centered Paper Sheet -->
+    <main class="reader-main" id="readerMain">
+      <article class="book-paper" id="bookContent">
+{{BOOK_CONTENT_HTML}}
+      </article>
+      <footer class="book-colophon">
+        <div class="build-meta-strip">{{BUILD_META}}</div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Click-to-Zoom Figure Lightbox Modal -->
+  <div id="figureLightbox" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" hidden>
+    <div class="lightbox-dialog">
+      <div class="lightbox-toolbar">
+        <strong id="lightboxTitle">Figure Preview</strong>
+        <div class="lightbox-actions">
+          <button type="button" id="lightboxPrevBtn" class="icon-btn" title="Previous figure (Left Arrow)">&larr; Prev</button>
+          <button type="button" id="lightboxNextBtn" class="icon-btn" title="Next figure (Right Arrow)">Next &rarr;</button>
+          <button type="button" id="lightboxZoomBtn" class="icon-btn" title="Toggle 1:1 native zoom">Zoom</button>
+          <button type="button" id="lightboxCloseBtn" class="icon-btn" aria-label="Close lightbox (Esc)">&times; Close</button>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightboxStage">
+        <div class="lightbox-img-mat">
+          <img id="lightboxImg" src="" alt="">
+        </div>
+      </div>
+      <div class="lightbox-caption" id="lightboxCaption"></div>
+    </div>
+  </div>
+
+  <div id="readerToast" class="reader-toast" role="status" aria-live="polite"></div>
+
+  <!-- Reader Interactive Shell Script (Zero External Dependencies) -->
+  <script id="book-reader-js">
+    (function () {
+      'use strict';
+
+      var rawPrefix = document.documentElement.getAttribute('data-storage-prefix') || '';
+      var STORAGE_PREFIX = (rawPrefix && rawPrefix.indexOf('{{') === -1) ? rawPrefix : 'book_reader';
+      var rawBookTitle = document.documentElement.getAttribute('data-book-title') || '';
+      var BOOK_TITLE = (rawBookTitle && rawBookTitle.indexOf('{{') === -1) ? rawBookTitle : 'Technical Book';
+      var rawBookSubtitle = document.documentElement.getAttribute('data-book-subtitle') || '';
+      var BOOK_SUBTITLE = (rawBookSubtitle && rawBookSubtitle.indexOf('{{') === -1) ? rawBookSubtitle : BOOK_TITLE;
+
+      var THEME_KEY = STORAGE_PREFIX + '_theme';
+      var FONT_KEY = STORAGE_PREFIX + '_font_scale';
+      var BOOKMARK_KEY = STORAGE_PREFIX + '_bookmark';
+      var TOC_COLLAPSED_KEY = STORAGE_PREFIX + '_toc_collapsed';
+      var STUDY_LOG_KEY = STORAGE_PREFIX + '_study_log_v1';
+      var RESPONSE_KEY = STORAGE_PREFIX + '_final_assessment_v1';
+      var CANDIDATE_KEY = STORAGE_PREFIX + '_final_candidate_v1';
+      var VALID_THEMES = ['sepia', 'sage', 'charcoal', 'alabaster'];
+
+      var docEl = document.documentElement;
+      var bodyEl = document.body;
+      var topbarEl = document.querySelector('.reader-topbar');
+      var bookContent = document.getElementById('bookContent');
+      var tocDrawer = document.getElementById('tocDrawer');
+      var tocNav = document.getElementById('tocNav');
+      var tocToggleBtn = document.getElementById('tocToggleBtn');
+      var tocCollapseBtn = document.getElementById('tocCollapseBtn');
+      var tocEdgeToggleBtn = document.getElementById('tocEdgeToggleBtn');
+      var tocCloseMobileBtn = document.getElementById('tocCloseMobileBtn');
+      var tocBackdrop = document.getElementById('tocBackdrop');
+      var activeSectionIndicator = document.getElementById('activeSectionIndicator');
+      var progressBar = document.getElementById('readingProgressBar');
+      var toastEl = document.getElementById('readerToast');
+
+      var reducedMotionMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+      function scrollBehaviorMode() {
+        return (reducedMotionMq && reducedMotionMq.matches) ? 'auto' : 'smooth';
+      }
+
+      function updateTopbarHeight() {
+        if (!topbarEl) return;
+        var h = Math.ceil(topbarEl.getBoundingClientRect().height);
+        if (h > 0) {
+          docEl.style.setProperty('--topbar-actual-height', h + 'px');
+        }
+      }
+      updateTopbarHeight();
+      if (topbarEl && 'ResizeObserver' in window) {
+        var topbarObserver = new ResizeObserver(function () {
+          updateTopbarHeight();
+        });
+        topbarObserver.observe(topbarEl);
+      } else {
+        window.addEventListener('resize', updateTopbarHeight);
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('visible');
+        }, 2200);
+      }
+
+      /* --------------------------------------------------------------------
+         1. READING COMFORT 4-THEME SWITCHER
+         -------------------------------------------------------------------- */
+      var themeButtons = Array.prototype.slice.call(document.querySelectorAll('.theme-pill-btn[data-theme]'));
+
+      function applyTheme(themeId, persist) {
+        if (VALID_THEMES.indexOf(themeId) === -1) themeId = 'sepia';
+        docEl.setAttribute('data-theme', themeId);
+        themeButtons.forEach(function (btn) {
+          var isActive = btn.getAttribute('data-theme') === themeId;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-checked', isActive ? 'true' : 'false');
+        });
+        if (persist) {
+          try {
+            localStorage.setItem(THEME_KEY, themeId);
+          } catch (e) {}
+        }
+      }
+
+      themeButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyTheme(btn.getAttribute('data-theme'), true);
+        });
+      });
+
+      applyTheme(docEl.getAttribute('data-theme') || 'sepia', false);
+
+      /* --------------------------------------------------------------------
+         2. FLUID FONT SCALE CONTROLS (A- / A / A+)
+         -------------------------------------------------------------------- */
+      var fontScale = 1.0;
+      try {
+        var storedScale = parseFloat(localStorage.getItem(FONT_KEY) || '1');
+        if (!isNaN(storedScale) && storedScale >= 0.85 && storedScale <= 1.35) {
+          fontScale = storedScale;
+        }
+      } catch (e) {}
+
+      function applyFontScale(nextScale, persist) {
+        fontScale = Math.max(0.85, Math.min(1.30, Math.round(nextScale * 1000) / 1000));
+        docEl.style.setProperty('--reader-font-scale', String(fontScale));
+        var pct = Math.round(fontScale * 100) + '%';
+        var resetBtn = document.getElementById('fontResetBtn');
+        if (resetBtn) resetBtn.title = 'Reset font size (' + pct + ')';
+        if (persist) {
+          try {
+            localStorage.setItem(FONT_KEY, String(fontScale));
+          } catch (e) {}
+        }
+      }
+
+      var fontDecBtn = document.getElementById('fontDecBtn');
+      var fontResetBtn = document.getElementById('fontResetBtn');
+      var fontIncBtn = document.getElementById('fontIncBtn');
+      if (fontDecBtn) fontDecBtn.addEventListener('click', function () { applyFontScale(fontScale - 0.075, true); });
+      if (fontResetBtn) fontResetBtn.addEventListener('click', function () { applyFontScale(1.0, true); });
+      if (fontIncBtn) fontIncBtn.addEventListener('click', function () { applyFontScale(fontScale + 0.075, true); });
+      applyFontScale(fontScale, false);
+
+      var printBtn = document.getElementById('printBookBtn');
+      if (printBtn) {
+        printBtn.addEventListener('click', function () {
+          bodyEl.classList.remove('print-response-sheet-only');
+          window.print();
+        });
+      }
+
+      /* --------------------------------------------------------------------
+         3. COLLAPSIBLE TOC SPINE DRAWER & INTERSECTION OBSERVER
+         -------------------------------------------------------------------- */
+      var tocBreakpointMq = window.matchMedia ? window.matchMedia('(min-width: 1080px)') : null;
+      var desktopCollapsed = false;
+      try {
+        desktopCollapsed = localStorage.getItem(TOC_COLLAPSED_KEY) === '1';
+      } catch (e) {}
+
+      function isMobileViewport() {
+        return tocBreakpointMq ? !tocBreakpointMq.matches : window.innerWidth < 1080;
+      }
+
+      function syncTocAria(open) {
+        var expandedStr = open ? 'true' : 'false';
+        if (tocToggleBtn) tocToggleBtn.setAttribute('aria-expanded', expandedStr);
+        if (tocEdgeToggleBtn) {
+          tocEdgeToggleBtn.setAttribute('aria-expanded', expandedStr);
+          var edgeLabel = open ? 'Collapse contents panel' : 'Expand contents panel';
+          tocEdgeToggleBtn.setAttribute('aria-label', edgeLabel);
+          tocEdgeToggleBtn.title = edgeLabel;
+        }
+        if (tocDrawer) {
+          if (isMobileViewport() && open) {
+            tocDrawer.setAttribute('aria-modal', 'true');
+          } else {
+            tocDrawer.removeAttribute('aria-modal');
+          }
+        }
+      }
+
+      function setTocOpen(open, opts) {
+        opts = opts || {};
+        if (isMobileViewport()) {
+          bodyEl.classList.toggle('toc-mobile-open', open);
+          syncTocAria(open);
+          if (!open && opts.restoreFocus && tocToggleBtn) {
+            tocToggleBtn.focus();
+          }
+        } else {
+          bodyEl.classList.remove('toc-mobile-open');
+          desktopCollapsed = !open;
+          bodyEl.classList.toggle('toc-collapsed', desktopCollapsed);
+          try {
+            localStorage.setItem(TOC_COLLAPSED_KEY, desktopCollapsed ? '1' : '0');
+          } catch (e) {}
+          syncTocAria(open);
+          if (!open && opts.moveFocusToEdge && tocEdgeToggleBtn) {
+            tocEdgeToggleBtn.focus();
+          }
+        }
+      }
+
+      function reconcileTocForViewport() {
+        if (isMobileViewport()) {
+          bodyEl.classList.remove('toc-collapsed');
+          syncTocAria(bodyEl.classList.contains('toc-mobile-open'));
+        } else {
+          bodyEl.classList.remove('toc-mobile-open');
+          bodyEl.classList.toggle('toc-collapsed', desktopCollapsed);
+          syncTocAria(!desktopCollapsed);
+        }
+      }
+
+      function toggleTocDrawer() {
+        if (isMobileViewport()) {
+          var nextOpen = !bodyEl.classList.contains('toc-mobile-open');
+          setTocOpen(nextOpen, { restoreFocus: !nextOpen });
+        } else {
+          setTocOpen(bodyEl.classList.contains('toc-collapsed'));
+        }
+      }
+
+      if (tocBreakpointMq) {
+        if (typeof tocBreakpointMq.addEventListener === 'function') {
+          tocBreakpointMq.addEventListener('change', reconcileTocForViewport);
+        } else if (typeof tocBreakpointMq.addListener === 'function') {
+          tocBreakpointMq.addListener(reconcileTocForViewport);
+        }
+      }
+      reconcileTocForViewport();
+
+      if (tocToggleBtn) {
+        tocToggleBtn.addEventListener('click', toggleTocDrawer);
+      }
+      if (tocCollapseBtn) {
+        tocCollapseBtn.addEventListener('click', function () {
+          setTocOpen(false, { moveFocusToEdge: true });
+        });
+      }
+      if (tocEdgeToggleBtn) {
+        tocEdgeToggleBtn.addEventListener('click', toggleTocDrawer);
+      }
+      if (tocCloseMobileBtn) {
+        tocCloseMobileBtn.addEventListener('click', function () {
+          setTocOpen(false, { restoreFocus: true });
+        });
+      }
+      if (tocBackdrop) {
+        tocBackdrop.addEventListener('click', function () {
+          setTocOpen(false, { restoreFocus: true });
+        });
+      }
+
+      var tocLinks = tocNav ? Array.prototype.slice.call(tocNav.querySelectorAll('a[href^="#"]')) : [];
+      var targetMap = new Map();
+      var observedTargets = [];
+
+      tocLinks.forEach(function (link) {
+        var href = link.getAttribute('href') || '';
+        var id = href.slice(1);
+        if (!id) return;
+        var el = document.getElementById(id);
+        if (el) {
+          targetMap.set(id, link);
+          observedTargets.push(el);
+        }
+        link.addEventListener('click', function () {
+          if (isMobileViewport()) setTocOpen(false);
+        });
+      });
+
+      var currentActiveId = '';
+      var currentActiveLabel = BOOK_SUBTITLE;
+
+      function setActiveSection(id) {
+        if (!id || id === currentActiveId) return;
+        currentActiveId = id;
+        tocLinks.forEach(function (a) {
+          var isMatch = a.getAttribute('href') === '#' + id;
+          a.classList.toggle('is-active', isMatch);
+          if (isMatch) {
+            a.setAttribute('aria-current', 'location');
+            var labelSpan = a.querySelector('span:not(.toc-page-num)');
+            currentActiveLabel = ((labelSpan ? labelSpan.textContent : a.textContent) || '').replace(/\s+/g, ' ').trim();
+            if (activeSectionIndicator) {
+              activeSectionIndicator.textContent = currentActiveLabel;
+            }
+            if (tocDrawer && a.scrollIntoView) {
+              var rect = a.getBoundingClientRect();
+              var drawerRect = tocDrawer.getBoundingClientRect();
+              if (rect.top < drawerRect.top + 80 || rect.bottom > drawerRect.bottom - 20) {
+                a.scrollIntoView({ block: 'nearest' });
+              }
+            }
+          } else {
+            a.removeAttribute('aria-current');
+          }
+        });
+      }
+
+      if ('IntersectionObserver' in window && observedTargets.length > 0) {
+        var observer = new IntersectionObserver(function (entries) {
+          var visible = entries.filter(function (e) { return e.isIntersecting; });
+          if (visible.length === 0) return;
+          visible.sort(function (a, b) {
+            return a.boundingClientRect.top - b.boundingClientRect.top;
+          });
+          setActiveSection(visible[0].target.id);
+        }, {
+          rootMargin: '-12% 0px -72% 0px',
+          threshold: [0, 0.1]
+        });
+
+        observedTargets.forEach(function (el) { observer.observe(el); });
+      }
+
+      /* --------------------------------------------------------------------
+         4. PROGRESS HAIRLINE & "RESUME LAST POSITION" BOOKMARK
+         -------------------------------------------------------------------- */
+      var resumeBtn = document.getElementById('resumeBookmarkBtn');
+      var resumeLabel = document.getElementById('resumeBookmarkLabel');
+      var saveBookmarkBtn = document.getElementById('saveBookmarkBtn');
+
+      function formatBookmarkLabel(bm) {
+        if (!bm) return 'No bookmark yet';
+        var label = bm.label || 'Saved Position';
+        if (bm.page) label += ' · p. ' + bm.page;
+        return 'Resume: ' + label;
+      }
+
+      function loadBookmarkUI() {
+        if (!resumeBtn || !resumeLabel) return;
+        try {
+          var raw = localStorage.getItem(BOOKMARK_KEY);
+          if (!raw) return;
+          var bm = JSON.parse(raw);
+          if (bm && typeof bm.scrollY === 'number') {
+            resumeBtn.disabled = false;
+            resumeLabel.textContent = formatBookmarkLabel(bm);
+          }
+        } catch (e) {}
+      }
+
+      function getNearestPrintedPage() {
+        var pages = bookContent ? Array.prototype.slice.call(bookContent.querySelectorAll('[data-printed-page], .page-marker, .printed-page-badge')) : [];
+        var best = '';
+        for (var i = 0; i < pages.length; i += 1) {
+          var rect = pages[i].getBoundingClientRect();
+          if (rect.top <= 160) {
+            var attr = pages[i].getAttribute('data-printed-page');
+            best = attr || (pages[i].textContent || '').replace(/^p\.\s*/i, '').trim();
+          } else {
+            break;
+          }
+        }
+        return best;
+      }
+
+      function saveCurrentBookmark(manual) {
+        var y = Math.round(window.scrollY || window.pageYOffset || 0);
+        if (!manual && y < 180) return;
+        var bm = {
+          scrollY: y,
+          sectionId: currentActiveId || '',
+          label: currentActiveLabel || 'Reading Position',
+          page: getNearestPrintedPage(),
+          savedAt: Date.now()
+        };
+        try {
+          localStorage.setItem(BOOKMARK_KEY, JSON.stringify(bm));
+          if (resumeBtn && resumeLabel) {
+            resumeBtn.disabled = false;
+            resumeLabel.textContent = formatBookmarkLabel(bm);
+          }
+          if (manual) showToast('Pinned reading bookmark');
+        } catch (e) {}
+      }
+
+      if (resumeBtn) {
+        resumeBtn.addEventListener('click', function () {
+          try {
+            var raw = localStorage.getItem(BOOKMARK_KEY);
+            if (!raw) return;
+            var bm = JSON.parse(raw);
+            if (bm && bm.sectionId) {
+              var sec = document.getElementById(bm.sectionId);
+              if (sec && typeof bm.scrollY !== 'number') {
+                sec.scrollIntoView({ behavior: scrollBehaviorMode(), block: 'start' });
+                return;
+              }
+            }
+            if (bm && typeof bm.scrollY === 'number') {
+              window.scrollTo({ top: bm.scrollY, behavior: scrollBehaviorMode() });
+            }
+          } catch (e) {}
+        });
+      }
+
+      if (saveBookmarkBtn) {
+        saveBookmarkBtn.addEventListener('click', function () {
+          saveCurrentBookmark(true);
+        });
+      }
+
+      loadBookmarkUI();
+
+      var scrollSaveTimer = null;
+      function updateScrollProgress() {
+        var docH = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+        if (progressBar) progressBar.style.width = pct.toFixed(2) + '%';
+        clearTimeout(scrollSaveTimer);
+        scrollSaveTimer = setTimeout(function () {
+          saveCurrentBookmark(false);
+        }, 600);
+      }
+
+      window.addEventListener('scroll', updateScrollProgress, { passive: true });
+      updateScrollProgress();
+
+      /* --------------------------------------------------------------------
+         5. RESPONSIVE TABLE SAFETY & MODEL ANSWER TOGGLES
+         -------------------------------------------------------------------- */
+      if (bookContent) {
+        // Wrap any bare table in .table-wrap so wide tables never overflow mobile
+        var allTables = Array.prototype.slice.call(bookContent.querySelectorAll('table'));
+        allTables.forEach(function (tbl) {
+          if (!tbl.closest('.table-wrap, .steam-table-wrap')) {
+            var wrap = document.createElement('div');
+            wrap.className = 'table-wrap';
+            tbl.parentNode.insertBefore(wrap, tbl);
+            wrap.appendChild(tbl);
+          }
+        });
+
+        // Normalize button-driven Model Answer toggles
+        var answerButtons = Array.prototype.slice.call(bookContent.querySelectorAll('.model-answer-toggle'));
+        answerButtons.forEach(function (btn) {
+          var panel = btn.nextElementSibling;
+          if (!panel || !panel.classList.contains('model-answer-panel')) {
+            var targetId = btn.getAttribute('aria-controls');
+            if (targetId) panel = document.getElementById(targetId);
+          }
+          if (!panel) return;
+          btn.setAttribute('aria-expanded', panel.hasAttribute('hidden') ? 'false' : 'true');
+          btn.addEventListener('click', function () {
+            var isHidden = panel.hasAttribute('hidden');
+            if (isHidden) {
+              panel.removeAttribute('hidden');
+              btn.setAttribute('aria-expanded', 'true');
+              if (/Show/i.test(btn.textContent)) btn.textContent = btn.textContent.replace(/Show/i, 'Hide');
+            } else {
+              panel.setAttribute('hidden', '');
+              btn.setAttribute('aria-expanded', 'false');
+              if (/Hide/i.test(btn.textContent)) btn.textContent = btn.textContent.replace(/Hide/i, 'Show');
+            }
+          });
+        });
+
+        // Update <details class="model-answer"> label when toggled
+        var detailAnswers = Array.prototype.slice.call(bookContent.querySelectorAll('details.model-answer'));
+        detailAnswers.forEach(function (det) {
+          var sum = det.querySelector('summary');
+          if (!sum) return;
+          var syncLabel = function () {
+            if (det.open && /^Show\b/i.test(sum.textContent.trim())) {
+              sum.textContent = sum.textContent.replace(/Show/i, 'Hide');
+            } else if (!det.open && /^Hide\b/i.test(sum.textContent.trim())) {
+              sum.textContent = sum.textContent.replace(/Hide/i, 'Show');
+            }
+          };
+          det.addEventListener('toggle', syncLabel);
+        });
+      }
+
+      /* --------------------------------------------------------------------
+         6. INSTANT FULL-TEXT SEARCH ('/' SHORTCUT + SNIPPET JUMP)
+         -------------------------------------------------------------------- */
+      var searchInput = document.getElementById('bookSearchInput');
+      var searchClear = document.getElementById('bookSearchClear');
+      var searchPanel = document.getElementById('searchResultsPanel');
+      var searchContainer = document.getElementById('searchContainer');
+
+      var searchIndex = null;
+      var selectedResultIdx = -1;
+
+      function buildSearchIndex() {
+        if (searchIndex || !bookContent) return searchIndex || [];
+        var nodes = Array.prototype.slice.call(
+          bookContent.querySelectorAll('h1, h2, h3, h4, p, li, figcaption, td, th')
+        );
+        var entries = [];
+        var seen = new Set();
+
+        nodes.forEach(function (el) {
+          if (el.closest('script, style, .katex-mathml, .response-sheet-toolbar, .steam-filter-bar, .study-log-actions, .steam-page-divider')) return;
+          // Skip parent cells if child p/li already captured, keep clean granular blocks
+          if ((el.tagName === 'TD' || el.tagName === 'TH') && el.querySelector('p, li')) return;
+          var raw = (el.textContent || '').replace(/\s+/g, ' ').trim();
+          if (raw.length < 3) return;
+          if (seen.has(el)) return;
+          seen.add(el);
+
+          var sec = el.closest('.book-section, section[id]');
+          var secLabel = BOOK_SUBTITLE;
+          if (sec) {
+            var h = sec.querySelector('h1, h2, .section-cover-title');
+            secLabel = sec.getAttribute('data-toc-label') || (h ? h.textContent.trim() : sec.id);
+          }
+
+          var pageEl = el.closest('[data-printed-page]');
+          var pageStr = pageEl ? pageEl.getAttribute('data-printed-page') : '';
+          if (!pageStr && el.closest('.book-page')) {
+            var badge = el.closest('.book-page').querySelector('.page-marker, .printed-page-badge');
+            if (badge) pageStr = badge.textContent.replace(/^p\.\s*/i, '').trim();
+          }
+
+          entries.push({
+            el: el,
+            text: raw,
+            lower: raw.toLowerCase(),
+            section: secLabel,
+            page: pageStr
+          });
+        });
+
+        searchIndex = entries;
+        return searchIndex;
+      }
+
+      function escapeHtml(s) {
+        return s
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function makeSnippetHtml(text, query) {
+        var lower = text.toLowerCase();
+        var idx = lower.indexOf(query);
+        if (idx === -1) return escapeHtml(text.slice(0, 140));
+        var start = Math.max(0, idx - 46);
+        var end = Math.min(text.length, idx + query.length + 74);
+        var prefix = start > 0 ? '...' : '';
+        var suffix = end < text.length ? '...' : '';
+        var before = escapeHtml(text.slice(start, idx));
+        var hit = escapeHtml(text.slice(idx, idx + query.length));
+        var after = escapeHtml(text.slice(idx + query.length, end));
+        return prefix + before + '<mark>' + hit + '</mark>' + after + suffix;
+      }
+
+      function jumpToElement(el) {
+        if (!el) return;
+        // Expand collapsed model answer if target resides inside one
+        var det = el.closest('details.model-answer');
+        if (det && !det.open) det.open = true;
+        var hiddenPanel = el.closest('.model-answer-panel[hidden]');
+        if (hiddenPanel) hiddenPanel.removeAttribute('hidden');
+
+        el.scrollIntoView({ behavior: scrollBehaviorMode(), block: 'center' });
+        el.classList.remove('search-hit-pulse');
+        void el.offsetWidth;
+        el.classList.add('search-hit-pulse');
+      }
+
+      function closeSearchPanel() {
+        if (searchPanel) searchPanel.classList.remove('open');
+        selectedResultIdx = -1;
+        if (searchInput) {
+          searchInput.setAttribute('aria-expanded', 'false');
+          searchInput.setAttribute('aria-activedescendant', '');
+        }
+      }
+
+      function renderSearchResults(queryRaw) {
+        if (!searchPanel) return;
+        var q = (queryRaw || '').trim().toLowerCase();
+        if (searchClear) searchClear.classList.toggle('visible', q.length > 0);
+        if (q.length < 2) {
+          closeSearchPanel();
+          return;
+        }
+
+        var idxList = buildSearchIndex();
+        var matches = [];
+        for (var i = 0; i < idxList.length; i += 1) {
+          if (idxList[i].lower.indexOf(q) !== -1) {
+            matches.push(idxList[i]);
+            if (matches.length >= 45) break;
+          }
+        }
+
+        if (matches.length === 0) {
+          searchPanel.innerHTML = '<div class="search-empty">No matches for &ldquo;' + escapeHtml(queryRaw.trim()) + '&rdquo;</div>';
+          searchPanel.classList.add('open');
+          selectedResultIdx = -1;
+          if (searchInput) {
+            searchInput.setAttribute('aria-expanded', 'true');
+            searchInput.setAttribute('aria-activedescendant', '');
+          }
+          return;
+        }
+
+        var countLabel = matches.length === 45 ? 'Top 45 matches' : matches.length + (matches.length === 1 ? ' match' : ' matches');
+        var html = '<div class="search-meta-bar"><span>' + countLabel + '</span><span>Enter to jump &middot; Esc to close</span></div>';
+        matches.forEach(function (m, i) {
+          var pageTag = m.page ? '<span class="search-result-page">p. ' + escapeHtml(m.page) + '</span>' : '';
+          html += '<button type="button" id="searchResultItem-' + i + '" class="search-result-item" role="option" aria-selected="false" data-res-idx="' + i + '">' +
+            '<div class="search-result-head"><span>' + escapeHtml(m.section) + '</span>' + pageTag + '</div>' +
+            '<div class="search-result-snippet">' + makeSnippetHtml(m.text, q) + '</div>' +
+            '</button>';
+        });
+
+        searchPanel.innerHTML = html;
+        searchPanel.classList.add('open');
+        selectedResultIdx = -1;
+        if (searchInput) {
+          searchInput.setAttribute('aria-expanded', 'true');
+          searchInput.setAttribute('aria-activedescendant', '');
+        }
+
+        var buttons = Array.prototype.slice.call(searchPanel.querySelectorAll('.search-result-item'));
+        buttons.forEach(function (btn, i) {
+          btn.addEventListener('click', function () {
+            jumpToElement(matches[i].el);
+            closeSearchPanel();
+          });
+        });
+      }
+
+      var searchTimer = null;
+      if (searchInput) {
+        searchInput.addEventListener('input', function () {
+          clearTimeout(searchTimer);
+          searchTimer = setTimeout(function () {
+            renderSearchResults(searchInput.value);
+          }, 70);
+        });
+
+        searchInput.addEventListener('focus', function () {
+          if (searchInput.value.trim().length >= 2) {
+            renderSearchResults(searchInput.value);
+          }
+        });
+
+        searchInput.addEventListener('keydown', function (e) {
+          if (!searchPanel || !searchPanel.classList.contains('open')) return;
+          var items = Array.prototype.slice.call(searchPanel.querySelectorAll('.search-result-item'));
+          if (items.length === 0) return;
+
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            selectedResultIdx = (selectedResultIdx + 1) % items.length;
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            selectedResultIdx = selectedResultIdx <= 0 ? items.length - 1 : selectedResultIdx - 1;
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            var target = items[selectedResultIdx >= 0 ? selectedResultIdx : 0];
+            if (target) target.click();
+            return;
+          } else {
+            return;
+          }
+
+          items.forEach(function (it, idx) {
+            var isSel = idx === selectedResultIdx;
+            it.classList.toggle('is-selected', isSel);
+            it.setAttribute('aria-selected', isSel ? 'true' : 'false');
+          });
+          if (items[selectedResultIdx]) {
+            searchInput.setAttribute('aria-activedescendant', items[selectedResultIdx].id || '');
+            items[selectedResultIdx].scrollIntoView({ block: 'nearest' });
+          } else {
+            searchInput.setAttribute('aria-activedescendant', '');
+          }
+        });
+      }
+
+      if (searchClear) {
+        searchClear.addEventListener('click', function () {
+          if (searchInput) {
+            searchInput.value = '';
+            searchInput.focus();
+          }
+          searchClear.classList.remove('visible');
+          closeSearchPanel();
+        });
+      }
+
+      document.addEventListener('click', function (e) {
+        if (searchContainer && !searchContainer.contains(e.target)) {
+          closeSearchPanel();
+        }
+      });
+
+      /* --------------------------------------------------------------------
+         7. CLICK-TO-ZOOM FIGURE LIGHTBOX MODAL
+         -------------------------------------------------------------------- */
+      var lightbox = document.getElementById('figureLightbox');
+      var lightboxImg = document.getElementById('lightboxImg');
+      var lightboxTitle = document.getElementById('lightboxTitle');
+      var lightboxCaption = document.getElementById('lightboxCaption');
+      var lightboxCloseBtn = document.getElementById('lightboxCloseBtn');
+      var lightboxZoomBtn = document.getElementById('lightboxZoomBtn');
+      var lightboxPrevBtn = document.getElementById('lightboxPrevBtn');
+      var lightboxNextBtn = document.getElementById('lightboxNextBtn');
+
+      var figureImgs = bookContent
+        ? Array.prototype.slice.call(bookContent.querySelectorAll('.book-figure img, .section-cover-art img'))
+        : [];
+      var activeFigureIdx = -1;
+      var lastFocusedEl = null;
+
+      function getLightboxFocusables() {
+        if (!lightbox) return [];
+        var dialog = lightbox.querySelector('.lightbox-dialog') || lightbox;
+        return Array.prototype.slice.call(
+          dialog.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        ).filter(function (el) {
+          return !el.hasAttribute('hidden') && el.offsetParent !== null;
+        });
+      }
+
+      function showLightboxAt(index) {
+        if (!lightbox || index < 0 || index >= figureImgs.length) return;
+        var wasOpen = lightbox.classList.contains('open');
+        if (!wasOpen) {
+          lastFocusedEl = document.activeElement;
+        }
+        activeFigureIdx = index;
+        var img = figureImgs[index];
+        var fig = img.closest('figure, .section-cover');
+        var capEl = fig ? fig.querySelector('figcaption, .section-cover-title') : null;
+        var capText = capEl ? capEl.textContent.trim() : (img.alt || 'Engineering Figure');
+
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt || capText;
+        lightboxImg.classList.remove('zoomed');
+        if (lightboxZoomBtn) lightboxZoomBtn.textContent = 'Zoom';
+        if (lightboxTitle) {
+          var figMatch = capText.match(/^(Fig(?:ure)?\.?\s*\d+[a-z]?)/i);
+          lightboxTitle.textContent = figMatch ? figMatch[1] : (img.alt || 'Figure ' + (index + 1));
+        }
+        if (lightboxCaption) lightboxCaption.textContent = capText;
+        if (lightboxPrevBtn) lightboxPrevBtn.disabled = index === 0;
+        if (lightboxNextBtn) lightboxNextBtn.disabled = index === figureImgs.length - 1;
+
+        lightbox.removeAttribute('hidden');
+        lightbox.classList.add('open');
+        bodyEl.style.overflow = 'hidden';
+
+        if (!wasOpen) {
+          if (lightboxCloseBtn) lightboxCloseBtn.focus();
+        } else if (document.activeElement && document.activeElement.disabled && lightboxCloseBtn) {
+          lightboxCloseBtn.focus();
+        }
+      }
+
+      function closeLightbox() {
+        if (!lightbox) return;
+        lightbox.classList.remove('open');
+        lightbox.setAttribute('hidden', '');
+        bodyEl.style.overflow = '';
+        activeFigureIdx = -1;
+        if (lastFocusedEl && (lastFocusedEl.isConnected || document.body.contains(lastFocusedEl)) && typeof lastFocusedEl.focus === 'function') {
+          lastFocusedEl.focus();
+        }
+        lastFocusedEl = null;
+      }
+
+      figureImgs.forEach(function (img, idx) {
+        var fig = img.closest('figure, .section-cover');
+        var capEl = fig ? fig.querySelector('figcaption, .section-cover-title') : null;
+        var capText = capEl ? capEl.textContent.replace(/\s+/g, ' ').trim() : (img.alt || 'Engineering Figure ' + (idx + 1));
+        if (capText.length > 140) capText = capText.slice(0, 137) + '...';
+        img.setAttribute('role', 'button');
+        img.setAttribute('tabindex', '0');
+        img.setAttribute('aria-haspopup', 'dialog');
+        img.setAttribute('aria-label', 'Enlarge figure: ' + capText);
+        img.addEventListener('click', function () { showLightboxAt(idx); });
+        img.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            showLightboxAt(idx);
+          }
+        });
+      });
+
+      if (lightboxImg) {
+        lightboxImg.addEventListener('click', function () {
+          var isZoomed = lightboxImg.classList.toggle('zoomed');
+          if (lightboxZoomBtn) lightboxZoomBtn.textContent = isZoomed ? 'Fit' : 'Zoom';
+        });
+      }
+      if (lightboxZoomBtn) {
+        lightboxZoomBtn.addEventListener('click', function () {
+          var isZoomed = lightboxImg.classList.toggle('zoomed');
+          lightboxZoomBtn.textContent = isZoomed ? 'Fit' : 'Zoom';
+        });
+      }
+      if (lightboxPrevBtn) lightboxPrevBtn.addEventListener('click', function () { showLightboxAt(activeFigureIdx - 1); });
+      if (lightboxNextBtn) lightboxNextBtn.addEventListener('click', function () { showLightboxAt(activeFigureIdx + 1); });
+      if (lightboxCloseBtn) lightboxCloseBtn.addEventListener('click', closeLightbox);
+      if (lightbox) {
+        lightbox.addEventListener('click', function (e) {
+          if (e.target === lightbox) closeLightbox();
+        });
+      }
+
+      /* --------------------------------------------------------------------
+         8. KEYBOARD SHORTCUTS ('/', 'Escape', Lightbox Arrows & Focus Trap)
+         -------------------------------------------------------------------- */
+      document.addEventListener('keydown', function (e) {
+        if (lightbox && lightbox.classList.contains('open')) {
+          if (e.key === 'Escape') { e.preventDefault(); closeLightbox(); return; }
+          if (e.key === 'ArrowLeft') { showLightboxAt(activeFigureIdx - 1); return; }
+          if (e.key === 'ArrowRight') { showLightboxAt(activeFigureIdx + 1); return; }
+          if (e.key === 'Tab') {
+            var focusables = getLightboxFocusables();
+            if (focusables.length === 0) {
+              e.preventDefault();
+              return;
+            }
+            var first = focusables[0];
+            var last = focusables[focusables.length - 1];
+            var dialog = lightbox.querySelector('.lightbox-dialog') || lightbox;
+            if (e.shiftKey) {
+              if (document.activeElement === first || !dialog.contains(document.activeElement)) {
+                e.preventDefault();
+                last.focus();
+              }
+            } else {
+              if (document.activeElement === last || !dialog.contains(document.activeElement)) {
+                e.preventDefault();
+                first.focus();
+              }
+            }
+            return;
+          }
+        }
+
+        var tag = document.activeElement ? document.activeElement.tagName : '';
+        var isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+        if (e.key === '/' && !isTyping) {
+          e.preventDefault();
+          if (searchInput) {
+            searchInput.focus();
+            searchInput.select();
+          }
+        } else if (e.key === 'Escape') {
+          closeSearchPanel();
+          if (document.activeElement === searchInput) searchInput.blur();
+          if (bodyEl.classList.contains('toc-mobile-open')) {
+            setTocOpen(false, { restoreFocus: true });
+          }
+        }
+      });
+
+      /* --------------------------------------------------------------------
+         9. FINAL COURSE ASSESSMENT 30-QUESTION RESPONSE SHEET
+         -------------------------------------------------------------------- */
+      function initResponseSheet() {
+        var sheet = document.getElementById('final-response-sheet') ||
+          (bookContent ? bookContent.querySelector('.response-sheet') : null);
+        var mount = document.getElementById('responseSheetMount');
+        var container = sheet || mount;
+        if (!container) return;
+
+        var totalQuestions = parseInt(container.getAttribute('data-questions') || '30', 10) || 30;
+        var existingRadios = Array.prototype.slice.call(container.querySelectorAll('input[type="radio"]'));
+
+        // Hydrate 30-question grid if empty mount is supplied
+        if (existingRadios.length === 0) {
+          var grid = document.createElement('div');
+          grid.className = 'response-sheet-grid';
+          for (var q = 1; q <= totalQuestions; q += 1) {
+            var row = document.createElement('div');
+            row.className = 'rs-row';
+            row.setAttribute('data-question', String(q));
+
+            var numSpan = document.createElement('span');
+            numSpan.className = 'rs-qnum';
+            numSpan.textContent = 'Q' + q;
+            row.appendChild(numSpan);
+
+            var optsDiv = document.createElement('div');
+            optsDiv.className = 'rs-options';
+            ['a', 'b', 'c', 'd'].forEach(function (opt) {
+              var lbl = document.createElement('label');
+              lbl.className = 'rs-opt-label';
+              var inp = document.createElement('input');
+              inp.type = 'radio';
+              inp.name = 'q' + q;
+              inp.value = opt;
+              lbl.appendChild(inp);
+              lbl.appendChild(document.createTextNode(' ' + opt.toUpperCase()));
+              optsDiv.appendChild(lbl);
+            });
+            row.appendChild(optsDiv);
+            grid.appendChild(row);
+          }
+          container.appendChild(grid);
+          existingRadios = Array.prototype.slice.call(container.querySelectorAll('input[type="radio"]'));
+        }
+
+        // Inject interactive toolbar if not already provided
+        var toolbar = container.querySelector('.response-sheet-toolbar');
+        if (!toolbar) {
+          toolbar = document.createElement('div');
+          toolbar.className = 'response-sheet-toolbar';
+          toolbar.innerHTML =
+            '<span class="response-sheet-status" id="rsStatus">0 / ' + totalQuestions + ' answered</span>' +
+            '<div class="response-sheet-actions">' +
+              '<button type="button" class="icon-btn" id="rsExportBtn">Copy / Export</button>' +
+              '<button type="button" class="icon-btn" id="rsClearBtn">Clear Sheet</button>' +
+              '<button type="button" class="icon-btn" id="rsPrintBtn" title="Print only the Response Sheet with your details">Print Response Sheet</button>' +
+            '</div>';
+          container.insertBefore(toolbar, container.firstChild);
+        }
+
+        if (!container.querySelector('.response-sheet-note')) {
+          var noteEl = document.createElement('p');
+          noteEl.className = 'response-sheet-note';
+          noteEl.textContent = 'Answers are omitted from the course text for external submission; selections save locally for self-review or printing.';
+          if (toolbar && toolbar.parentNode === container) {
+            toolbar.parentNode.insertBefore(noteEl, toolbar.nextSibling);
+          } else {
+            container.insertBefore(noteEl, container.firstChild);
+          }
+        }
+
+        // Hydrate formal editable candidate header card at top of Response Sheet
+        var candidateCard = container.querySelector('.rs-candidate-card');
+        if (!candidateCard) {
+          var sheetTitleAttr = container.getAttribute('data-sheet-title') || '';
+          var sheetTitleHtml = sheetTitleAttr
+            ? escapeHtml(sheetTitleAttr)
+            : (escapeHtml(BOOK_TITLE.toUpperCase()) + ' &mdash; FINAL RESPONSE SHEET');
+          candidateCard = document.createElement('div');
+          candidateCard.className = 'rs-candidate-card';
+          candidateCard.innerHTML =
+            '<div class="rs-cand-header">' +
+              '<div>' +
+                '<div class="rs-cand-title">' + sheetTitleHtml + '</div>' +
+                '<div class="rs-cand-subtitle">(Please select one option for each question)</div>' +
+              '</div>' +
+              '<button type="button" class="rs-cand-reset" id="rsCandClearBtn" title="Clear candidate details">Clear Details</button>' +
+            '</div>' +
+            '<div class="rs-cand-fields">' +
+              '<div class="rs-cand-field">' +
+                '<label for="rsCandName">Name</label>' +
+                '<input type="text" id="rsCandName" class="rs-cand-input" autocomplete="name" placeholder="Candidate full name">' +
+              '</div>' +
+              '<div class="rs-cand-field">' +
+                '<label for="rsCandCompany">Company</label>' +
+                '<input type="text" id="rsCandCompany" class="rs-cand-input" autocomplete="organization" placeholder="Company / organisation">' +
+              '</div>' +
+              '<div class="rs-cand-field">' +
+                '<label for="rsCandAddress">Address</label>' +
+                '<textarea id="rsCandAddress" class="rs-cand-textarea" rows="2" autocomplete="street-address" placeholder="Postal address"></textarea>' +
+              '</div>' +
+              '<div class="rs-cand-field">' +
+                '<label for="rsCandPostcode">Post Code</label>' +
+                '<input type="text" id="rsCandPostcode" class="rs-cand-input" autocomplete="postal-code" placeholder="Post code">' +
+              '</div>' +
+            '</div>';
+          container.insertBefore(candidateCard, container.firstChild);
+        }
+
+        var candNameInput = container.querySelector('#rsCandName');
+        var candCompanyInput = container.querySelector('#rsCandCompany');
+        var candPostcodeInput = container.querySelector('#rsCandPostcode');
+        var candAddressInput = container.querySelector('#rsCandAddress');
+        var candClearBtn = container.querySelector('#rsCandClearBtn');
+
+        var savedCand = {};
+        try {
+          var rawCand = localStorage.getItem(CANDIDATE_KEY);
+          if (rawCand) savedCand = JSON.parse(rawCand) || {};
+        } catch (e) {}
+
+        if (candNameInput && typeof savedCand.name === 'string') candNameInput.value = savedCand.name;
+        if (candCompanyInput && typeof savedCand.company === 'string') candCompanyInput.value = savedCand.company;
+        if (candPostcodeInput && typeof savedCand.postcode === 'string') candPostcodeInput.value = savedCand.postcode;
+        if (candAddressInput && typeof savedCand.address === 'string') candAddressInput.value = savedCand.address;
+
+        function saveCandidateDetails() {
+          var nextCand = {
+            name: candNameInput ? candNameInput.value : '',
+            company: candCompanyInput ? candCompanyInput.value : '',
+            postcode: candPostcodeInput ? candPostcodeInput.value : '',
+            address: candAddressInput ? candAddressInput.value : ''
+          };
+          try {
+            localStorage.setItem(CANDIDATE_KEY, JSON.stringify(nextCand));
+          } catch (e) {}
+          return nextCand;
+        }
+
+        [candNameInput, candCompanyInput, candPostcodeInput, candAddressInput].forEach(function (inp) {
+          if (inp) inp.addEventListener('input', saveCandidateDetails);
+        });
+
+        if (candClearBtn) {
+          candClearBtn.addEventListener('click', function () {
+            if (candNameInput) candNameInput.value = '';
+            if (candCompanyInput) candCompanyInput.value = '';
+            if (candPostcodeInput) candPostcodeInput.value = '';
+            if (candAddressInput) candAddressInput.value = '';
+            try { localStorage.removeItem(CANDIDATE_KEY); } catch (e) {}
+            showToast('Cleared candidate details');
+          });
+        }
+
+        var statusEl = container.querySelector('#rsStatus') || container.querySelector('.response-sheet-status');
+        var answerKey = null;
+        try {
+          var rawKey = container.getAttribute('data-answer-key');
+          if (rawKey) answerKey = JSON.parse(rawKey);
+          else if (window.FINAL_ASSESSMENT_KEY) answerKey = window.FINAL_ASSESSMENT_KEY;
+        } catch (e) {}
+
+        var saved = {};
+        try {
+          var rawSaved = localStorage.getItem(RESPONSE_KEY);
+          if (rawSaved) saved = JSON.parse(rawSaved) || {};
+        } catch (e) {}
+
+        var questionNames = [];
+        var nameSet = new Set();
+        existingRadios.forEach(function (r) {
+          if (r.name && !nameSet.has(r.name)) {
+            nameSet.add(r.name);
+            questionNames.push(r.name);
+          }
+        });
+
+        function syncSheetState() {
+          var answeredCount = 0;
+          existingRadios.forEach(function (r) {
+            var lbl = r.closest('.rs-opt-label');
+            if (lbl) lbl.classList.toggle('is-selected', !!r.checked);
+          });
+          questionNames.forEach(function (name) {
+            var checked = container.querySelector('input[type="radio"][name="' + name + '"]:checked');
+            var val = checked ? checked.value : '';
+            var row = checked ? checked.closest('.rs-row, tr') : (container.querySelector('input[type="radio"][name="' + name + '"]') || {}).closest ? container.querySelector('input[type="radio"][name="' + name + '"]').closest('.rs-row, tr') : null;
+            if (val) {
+              saved[name] = val;
+              answeredCount += 1;
+              if (row) row.classList.add('is-answered');
+            } else {
+              delete saved[name];
+              if (row) row.classList.remove('is-answered', 'is-correct', 'is-incorrect');
+            }
+          });
+          if (statusEl) {
+            statusEl.textContent = answeredCount + ' / ' + questionNames.length + ' answered';
+          }
+          try {
+            localStorage.setItem(RESPONSE_KEY, JSON.stringify(saved));
+          } catch (e) {}
+        }
+
+        // Restore saved selections
+        existingRadios.forEach(function (r) {
+          if (saved[r.name] && saved[r.name].toLowerCase() === r.value.toLowerCase()) {
+            r.checked = true;
+          }
+          r.addEventListener('change', syncSheetState);
+        });
+        syncSheetState();
+
+        var clearBtn = container.querySelector('#rsClearBtn');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', function () {
+            existingRadios.forEach(function (r) { r.checked = false; });
+            saved = {};
+            syncSheetState();
+            showToast('Cleared response sheet');
+          });
+        }
+
+        var printSheetBtn = container.querySelector('#rsPrintBtn');
+        if (printSheetBtn) {
+          printSheetBtn.textContent = 'Print Response Sheet';
+          printSheetBtn.title = 'Print only the Response Sheet with your details';
+          printSheetBtn.addEventListener('click', function () {
+            var fallbackTimer = null;
+            function cleanupPrintScope() {
+              if (fallbackTimer) {
+                clearTimeout(fallbackTimer);
+                fallbackTimer = null;
+              }
+              document.body.classList.remove('print-response-sheet-only');
+              window.removeEventListener('afterprint', cleanupPrintScope);
+            }
+            document.body.classList.add('print-response-sheet-only');
+            window.addEventListener('afterprint', cleanupPrintScope);
+            fallbackTimer = setTimeout(cleanupPrintScope, 1500);
+            window.print();
+          });
+        }
+
+        var exportBtn = container.querySelector('#rsExportBtn');
+        if (exportBtn) {
+          exportBtn.addEventListener('click', function () {
+            var cand = saveCandidateDetails();
+            var exportHeading = BOOK_TITLE + ' — Final Course Assessment Responses';
+            var exportFile = STORAGE_PREFIX + '_responses.json';
+            var lines = [exportHeading];
+            if (cand.name) lines.push('Name: ' + cand.name);
+            if (cand.company) lines.push('Company: ' + cand.company);
+            if (cand.address) lines.push('Address: ' + cand.address.replace(/\r?\n/g, ', '));
+            if (cand.postcode) lines.push('Post Code: ' + cand.postcode);
+            var responsesObj = {};
+            questionNames.forEach(function (name, idx) {
+              var v = saved[name] ? saved[name].toUpperCase() : '-';
+              lines.push('Q' + (idx + 1) + ': ' + v);
+              responsesObj['Q' + (idx + 1)] = saved[name] ? saved[name].toUpperCase() : null;
+            });
+            var payload = lines.join('\n');
+            var jsonPayload = {
+              course: exportHeading,
+              exportedAt: new Date().toISOString(),
+              candidate: cand,
+              answered: Object.keys(saved).length,
+              total: questionNames.length,
+              responses: responsesObj
+            };
+
+            function triggerFallbackExport() {
+              console.log(payload);
+              try {
+                var blob = new Blob([JSON.stringify(jsonPayload, null, 2)], { type: 'application/json' });
+                var url = URL.createObjectURL(blob);
+                var dlLink = document.createElement('a');
+                dlLink.href = url;
+                dlLink.download = exportFile;
+                document.body.appendChild(dlLink);
+                dlLink.click();
+                document.body.removeChild(dlLink);
+                setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+              } catch (e) {}
+              showToast('Exported ' + exportFile);
+            }
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(payload).then(function () {
+                showToast('Responses copied to clipboard');
+              }).catch(function () {
+                triggerFallbackExport();
+              });
+            } else {
+              triggerFallbackExport();
+            }
+          });
+        }
+
+        // Optional Grade button if an answer key is attached
+        if (answerKey && toolbar) {
+          var actions = toolbar.querySelector('.response-sheet-actions');
+          if (actions && !container.querySelector('#rsGradeBtn')) {
+            var gradeBtn = document.createElement('button');
+            gradeBtn.type = 'button';
+            gradeBtn.id = 'rsGradeBtn';
+            gradeBtn.className = 'icon-btn';
+            gradeBtn.textContent = 'Check Score';
+            gradeBtn.addEventListener('click', function () {
+              var score = 0;
+              questionNames.forEach(function (name) {
+                var row = container.querySelector('input[type="radio"][name="' + name + '"]').closest('.rs-row, tr');
+                var expected = answerKey[name] || answerKey[name.replace(/^q/i, '')];
+                if (!expected) return;
+                var actual = saved[name] || '';
+                if (row) row.classList.remove('is-correct', 'is-incorrect');
+                if (actual && actual.toLowerCase() === String(expected).toLowerCase()) {
+                  score += 1;
+                  if (row) row.classList.add('is-correct');
+                } else if (actual && row) {
+                  row.classList.add('is-incorrect');
+                }
+              });
+              if (statusEl) statusEl.textContent = 'Score: ' + score + ' / ' + questionNames.length;
+            });
+            actions.insertBefore(gradeBtn, actions.firstChild);
+          }
+        }
+      }
+
+      /* --------------------------------------------------------------------
+         10. UNIFIED STEAM TABLE QUICK FILTER (#steamTableFilter)
+         -------------------------------------------------------------------- */
+      function initSteamTableFilter() {
+        var filterInput = document.getElementById('steamTableFilter');
+        var countEl = document.getElementById('steamFilterCount');
+        var tableWrap = document.getElementById('unified-steam-table') ||
+          (filterInput ? filterInput.closest('.steam-table-wrap') : null);
+        if (!filterInput || !tableWrap) return;
+        var tbody = tableWrap.querySelector('table.steam-table tbody');
+        if (!tbody) return;
+
+        var dataRows = Array.prototype.slice.call(tbody.querySelectorAll('tr:not(.steam-page-divider)'));
+        var dividerRows = Array.prototype.slice.call(tbody.querySelectorAll('tr.steam-page-divider'));
+        var totalRows = dataRows.length;
+
+        function applyFilter() {
+          var q = (filterInput.value || '').trim().toLowerCase();
+          var visibleCount = 0;
+          dataRows.forEach(function (row) {
+            if (!q) {
+              row.style.display = '';
+              visibleCount += 1;
+            } else {
+              var txt = (row.textContent || '').replace(/\s+/g, ' ').toLowerCase();
+              var match = txt.indexOf(q) !== -1;
+              row.style.display = match ? '' : 'none';
+              if (match) visibleCount += 1;
+            }
+          });
+          dividerRows.forEach(function (divRow) {
+            divRow.style.display = q ? 'none' : '';
+          });
+          if (countEl) {
+            countEl.textContent = q
+              ? (visibleCount + ' / ' + totalRows + ' rows')
+              : (totalRows + ' rows');
+          }
+        }
+
+        filterInput.addEventListener('input', applyFilter);
+        applyFilter();
+      }
+
+      /* --------------------------------------------------------------------
+         11. INTERACTIVE HOME STUDY LOG (#interactive-study-log)
+         -------------------------------------------------------------------- */
+      function initStudyLog() {
+        var studyLog = document.getElementById('interactive-study-log') ||
+          (bookContent ? bookContent.querySelector('.study-log-interactive') : null);
+        if (!studyLog) return;
+
+        var savedLog = { fields: {}, rows: [] };
+        try {
+          var rawLog = localStorage.getItem(STUDY_LOG_KEY);
+          if (rawLog) {
+            var parsed = JSON.parse(rawLog);
+            if (parsed && typeof parsed === 'object') {
+              savedLog.fields = parsed.fields || {};
+              savedLog.rows = Array.isArray(parsed.rows) ? parsed.rows : [];
+            }
+          }
+        } catch (e) {}
+
+        var fieldDefs = [
+          { key: 'name', pattern: /^Name\s*_+/i, label: 'Member Name', type: 'text', placeholder: 'Full name' },
+          { key: 'homeAddress', pattern: /^Home Address\s*_+/i, label: 'Home Address', type: 'textarea', placeholder: 'Home address' },
+          { key: 'companyName', pattern: /^Company Name\s*_+/i, label: 'Company Name', type: 'text', placeholder: 'Company name' },
+          { key: 'companyAddress', pattern: /^Company Address\s*_+/i, label: 'Company Address', type: 'textarea', placeholder: 'Company address' },
+          { key: 'membershipNo', pattern: /^I Plant E Membership No\s*_+/i, label: 'I Plant E Membership No.', type: 'text', placeholder: 'Membership number' },
+          { key: 'courseTitle', pattern: /^Course Title\s*_+/i, label: 'Course Title', type: 'text', placeholder: BOOK_SUBTITLE }
+        ];
+
+        var fieldInputs = {};
+        var totalParagraph = null;
+        var paragraphs = Array.prototype.slice.call(studyLog.querySelectorAll('p'));
+        paragraphs.forEach(function (p) {
+          var txt = (p.textContent || '').replace(/\s+/g, ' ').trim();
+          if (/^TOTAL STUDY TIME\s*:/i.test(txt)) {
+            totalParagraph = p;
+            return;
+          }
+          for (var i = 0; i < fieldDefs.length; i += 1) {
+            var def = fieldDefs[i];
+            if (!fieldInputs[def.key] && def.pattern.test(txt)) {
+              var wrap = document.createElement('div');
+              wrap.className = 'study-log-field';
+              var lbl = document.createElement('label');
+              var inpId = 'studyLogField_' + def.key;
+              lbl.setAttribute('for', inpId);
+              lbl.textContent = def.label;
+              var inp = document.createElement(def.type === 'textarea' ? 'textarea' : 'input');
+              if (def.type !== 'textarea') inp.type = 'text';
+              else inp.rows = 2;
+              inp.id = inpId;
+              inp.className = def.type === 'textarea' ? 'study-log-textarea' : 'study-log-input';
+              inp.setAttribute('data-study-field', def.key);
+              inp.placeholder = def.placeholder;
+              if (typeof savedLog.fields[def.key] === 'string') {
+                inp.value = savedLog.fields[def.key];
+              }
+              wrap.appendChild(lbl);
+              wrap.appendChild(inp);
+              p.parentNode.replaceChild(wrap, p);
+              fieldInputs[def.key] = inp;
+              break;
+            }
+          }
+        });
+
+        var table = studyLog.querySelector('table');
+        var rowCountAttr = parseInt(studyLog.getAttribute('data-rows') || '24', 10) || 24;
+        var dateInputs = [];
+        var hourInputs = [];
+
+        if (table) {
+          var tbody = table.querySelector('tbody');
+          if (tbody) {
+            var trs = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+            while (trs.length < rowCountAttr) {
+              var extraTr = document.createElement('tr');
+              extraTr.innerHTML = '<td></td><td></td>';
+              tbody.appendChild(extraTr);
+              trs.push(extraTr);
+            }
+            trs.forEach(function (tr, idx) {
+              var tds = tr.querySelectorAll('td');
+              if (tds.length < 2) return;
+              var savedRow = savedLog.rows[idx] || {};
+
+              tds[0].textContent = '';
+              var dateInp = document.createElement('input');
+              dateInp.type = 'text';
+              dateInp.className = 'study-log-date';
+              dateInp.setAttribute('data-study-row', String(idx));
+              dateInp.setAttribute('aria-label', 'Study date row ' + (idx + 1));
+              dateInp.placeholder = 'DD/MM/YYYY';
+              if (typeof savedRow.date === 'string') dateInp.value = savedRow.date;
+              tds[0].appendChild(dateInp);
+              dateInputs.push(dateInp);
+
+              tds[1].textContent = '';
+              tds[1].classList.remove('num');
+              var hrsInp = document.createElement('input');
+              hrsInp.type = 'number';
+              hrsInp.min = '0';
+              hrsInp.max = '24';
+              hrsInp.step = '0.5';
+              hrsInp.className = 'study-log-hours';
+              hrsInp.setAttribute('data-study-row', String(idx));
+              hrsInp.setAttribute('aria-label', 'Study hours row ' + (idx + 1));
+              hrsInp.placeholder = '0.0';
+              if (savedRow.hours !== undefined && savedRow.hours !== null && String(savedRow.hours) !== '') {
+                hrsInp.value = String(savedRow.hours);
+              }
+              tds[1].appendChild(hrsInp);
+              hourInputs.push(hrsInp);
+            });
+          }
+        }
+
+        var totalBar = document.createElement('div');
+        totalBar.className = 'study-log-total-bar';
+        totalBar.innerHTML =
+          '<div class="study-log-total-wrap">' +
+            '<span class="study-log-total-label">TOTAL STUDY TIME:</span>' +
+            '<output id="studyLogTotal" class="study-log-total-value">0.0 hrs</output>' +
+          '</div>' +
+          '<div class="study-log-actions">' +
+            '<button type="button" class="icon-btn" id="studyLogClearBtn">Clear Log</button>' +
+          '</div>';
+        if (totalParagraph && totalParagraph.parentNode) {
+          totalParagraph.parentNode.replaceChild(totalBar, totalParagraph);
+        } else {
+          studyLog.appendChild(totalBar);
+        }
+
+        var totalEl = document.getElementById('studyLogTotal');
+        var clearBtn = document.getElementById('studyLogClearBtn');
+
+        function formatHours(val) {
+          var rounded = Math.round(val * 100) / 100;
+          if (Math.abs(rounded * 10 - Math.round(rounded * 10)) < 1e-6) {
+            return rounded.toFixed(1) + ' hrs';
+          }
+          return String(rounded) + ' hrs';
+        }
+
+        function syncStudyLog(persist) {
+          var sum = 0;
+          var nextRows = [];
+          for (var i = 0; i < hourInputs.length; i += 1) {
+            var dVal = dateInputs[i] ? dateInputs[i].value : '';
+            var hRaw = hourInputs[i] ? hourInputs[i].value : '';
+            var hNum = parseFloat(hRaw);
+            if (!isNaN(hNum) && hNum > 0) sum += hNum;
+            nextRows.push({ date: dVal, hours: hRaw });
+          }
+          if (totalEl) totalEl.textContent = formatHours(sum);
+          if (persist) {
+            var nextFields = {};
+            Object.keys(fieldInputs).forEach(function (k) {
+              nextFields[k] = fieldInputs[k].value;
+            });
+            try {
+              localStorage.setItem(STUDY_LOG_KEY, JSON.stringify({ fields: nextFields, rows: nextRows }));
+            } catch (e) {}
+          }
+        }
+
+        Object.keys(fieldInputs).forEach(function (k) {
+          fieldInputs[k].addEventListener('input', function () { syncStudyLog(true); });
+        });
+        dateInputs.forEach(function (inp) {
+          inp.addEventListener('input', function () { syncStudyLog(true); });
+        });
+        hourInputs.forEach(function (inp) {
+          inp.addEventListener('input', function () { syncStudyLog(true); });
+        });
+
+        if (clearBtn) {
+          clearBtn.addEventListener('click', function () {
+            Object.keys(fieldInputs).forEach(function (k) { fieldInputs[k].value = ''; });
+            dateInputs.forEach(function (inp) { inp.value = ''; });
+            hourInputs.forEach(function (inp) { inp.value = ''; });
+            try { localStorage.removeItem(STUDY_LOG_KEY); } catch (e) {}
+            syncStudyLog(false);
+            showToast('Cleared study log');
+          });
+        }
+
+        syncStudyLog(false);
+      }
+
+      initResponseSheet();
+      initSteamTableFilter();
+      initStudyLog();
+    })();
+  </script>
+</body>
+</html>
