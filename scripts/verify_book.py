@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import base64
 import hashlib
+import importlib.util
 import io
 import json
 import re
@@ -492,7 +493,8 @@ def check_compiled_html(
     report.metrics["html_file"] = html_path.name
     report.metrics["html_size_mb"] = round(len(html_text.encode("utf-8")) / (1024 * 1024), 2)
 
-    soup = BeautifulSoup(html_text, "lxml")
+    parser_name = "lxml" if importlib.util.find_spec("lxml") else "html.parser"
+    soup = BeautifulSoup(html_text, parser_name)
 
     # 1. Offline purity (no external http(s) script/link/img/source, all img must be Data URI)
     external_refs: list[str] = []
