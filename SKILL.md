@@ -73,6 +73,15 @@ python path/to/extract_book_assets.py --pdf source_book.pdf --pages-out scratch/
    - **Zero clipped borders**: preserve outer frames (`+4px` crop margin + pure `#ffffff` pad) so arrowheads, axis labels, and captions stay intact.
 3. Write `data/book_assets_manifest.json` keyed by `asset_id` (`pdf_page`, `printed_page`, `filename`, `kind`, `width`, `height`, `caption`).
 4. Visually inspect extracted crops via `read_file` before starting transcription.
+5. **Creating or Redrawing Diagrams (`diagram-design` Companion Skill)**: When a book needs **new diagrams created**, **blurry/unusable raster scans redrawn**, or **visual concepts illustrated** (52 types: architecture, flowcharts, sequences, state machines, process/data flows, axonometrics, trees, timelines, charts):
+   - Load the global companion skill [`../diagram-design/SKILL.md`](../diagram-design/SKILL.md) and select the offline paper-safe profile `~/.diagram-design/profiles/book-to-html.md` (sets `paper: #ffffff`, Sepia ink/accent tokens, and `Font source: system` for zero Google Fonts / offline purity).
+   - Validate geometry & offline safety from the `diagram-design` directory before exporting:
+     ```powershell
+     python scripts/self_check.py --offline <diagram>.html
+     python scripts/verify_geometry.py <diagram>.html
+     python scripts/export_png.py <diagram>.html <project>/book_assets/<asset_id>.png 2
+     ```
+   - Ensure the exported PNG has pure `#ffffff` background/padding (`kind: "figure"`), register `<asset_id>` in `data/book_assets_manifest.json`, and reference `{"type": "figure", "asset_id": "<asset_id>", "caption": "..."}` in `pNNN.json`. Phase 5 (`optimize_lean_assets.py`) automatically converts it to lossless WebP alongside extracted PDF figures.
 
 ### Phase 3: Multimodal `run_workflow` Transcription + Adversarial Vision Audit
 > [!IMPORTANT]
@@ -135,6 +144,7 @@ python path/to/optimize_lean_assets.py --manifest data/book_assets_manifest.json
 | [`./scripts/verify_book.py`](./scripts/verify_book.py) | Static HTML, Base64, KaTeX, leak, page coverage, and offline purity verifier |
 | [`./scripts/qa_browser.py`](./scripts/qa_browser.py) | Playwright Chromium DOM, theme, overflow, ARIA, print & screenshot QA |
 | [`./examples/sample_book/`](./examples/sample_book/) | Non-copyrighted synthetic 5-page sample fixture tested in CI |
+| [`../diagram-design/SKILL.md`](../diagram-design/SKILL.md) | Companion global skill (52 diagram types) for creating or cleanly redrawing diagrams |
 
 ---
 

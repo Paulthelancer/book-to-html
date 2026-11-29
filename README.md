@@ -63,6 +63,8 @@ Generic PDF-to-HTML converters and naive OCR routinely break engineering textboo
   - Uniform numbered MCQs, `2x2` diagram grids, collapsible inline Model Answer `<details>` drawers, editable `localStorage`-backed Response Sheet with **Print Response Sheet Only** isolation, and A4 print CSS.
 - **End-to-End CI Verification**:
   - Includes PDF triage & extraction ([`scripts/extract_book_assets.py`](./scripts/extract_book_assets.py)), compiler ([`scripts/compile_book_html.py`](./scripts/compile_book_html.py)), static & thermodynamic verifier ([`scripts/verify_book.py`](./scripts/verify_book.py)), and Playwright Chromium QA ([`scripts/qa_browser.py`](./scripts/qa_browser.py)).
+- **Companion Diagram Creation ([`diagram-design`](https://github.com/cathrynlavery/diagram-design))**:
+  - Connects cleanly to the `diagram-design` skill (52 editorial SVG/PNG diagram types) when a book requires newly authored schematics or crisp redraws of blurry scanned figures, using offline system fonts and `#ffffff` figure matting.
 
 ---
 

@@ -123,6 +123,7 @@ User controls (`A-` / `A` / `A+`) step `--reader-font-scale` in `0.075` incremen
 ## 6. Figures (`#ffffff` Matting) & WCAG Focus-Trapped Lightbox
 
 - **White Figure Matting**: Every `<figure class="book-figure">` wraps its image in `.book-figure-mat` with hard `background: #ffffff`, `1px solid var(--surface-border)`, `border-radius: 7px`, and `padding: clamp(10px, 1.8vw, 18px)` (with fallback matting if `<img>` is placed directly inside `.book-figure`). This guarantees crisp line-art contrast even in **Charcoal** dark mode.
+- **Generated / Redrawn Diagrams (`diagram-design` Profile)**: When creating new or redrawn schematic diagrams via the companion `diagram-design` skill, use the saved profile `~/.diagram-design/profiles/book-to-html.md` (`paper: #ffffff`, espresso `#261c14` ink, saddle `#8b4513` accent, `Font source: system`), run `self_check.py --offline` + `verify_geometry.py`, and rasterize at 2x scale (`export_png.py ... 2`) so diagrams drop straight into `.book-figure-mat` and lossless WebP compression with zero external font requests.
 - **Interactive Lightbox (`#figureLightbox`)**:
   - Every figure and cover illustration receives `role="button"`, `tabindex="0"`, `aria-haspopup="dialog"`, and descriptive `aria-label="Enlarge figure: ..."`.
   - Opening `#figureLightbox` (`role="dialog"`, `aria-modal="true"`) locks body scroll (`overflow: hidden`), renders the figure inside `.lightbox-img-mat` (`#ffffff`), and moves focus to `#lightboxCloseBtn`.
